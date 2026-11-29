@@ -18,6 +18,7 @@ export default async function ContagemDoEvento({ params }: { params: Promise<{ e
 
   const { data: ev } = await supabase.from("eventos").select("id, titulo, inicio").eq("id", evento).maybeSingle();
   if (!ev) notFound();
+  const { data: oficial } = await supabase.rpc("culto_oficial", { p_evento: evento });
   const inicio = new Date(ev.inicio);
   const ctx = await carregarContexto(supabase);
   const [f] = await carregarFichas(supabase, new Date(inicio.getTime() - 1000), new Date(inicio.getTime() + 1000));
@@ -32,7 +33,11 @@ export default async function ContagemDoEvento({ params }: { params: Promise<{ e
       <Link href="/metricas" className="text-sm text-neutral-500 underline">← Métricas dos cultos</Link>
       <h1 className="text-2xl font-semibold">{ev.titulo}</h1>
       <p className="capitalize text-neutral-500">{fmtDataHora.format(inicio)}</p>
-      {cedo ? (
+      {!oficial ? (
+        <p className="rounded-xl bg-neutral-100 px-4 py-3 text-sm text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+          As métricas são lançadas só nos cultos oficiais (quarta e domingo de manhã e à noite). Este evento não precisa de contagem.
+        </p>
+      ) : cedo ? (
         <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Esse evento ainda não começou. A contagem abre 12 horas antes do início.</p>
       ) : (
         <FormularioMetricas

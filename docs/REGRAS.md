@@ -239,3 +239,10 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - **Proteções do número**: nada sai entre **22h e 7h** (fica na fila e sai de manhã); no máximo **300 mensagens por 24h** no total e **4 por pessoa**; pausa aleatória de 1 a 3 segundos entre mensagens.
 - **Sem envio em dobro**: cada rotina reserva a mensagem antes de enviar; a reserva vale 5 minutos.
 - O risco de bloqueio continua enquanto o envio for pela Uazapi (não oficial); a solução definitiva é a API oficial do WhatsApp.
+
+## Métricas só nos cultos oficiais (29/11)
+
+- As métricas (contagem de público, online, voluntários, estacionamento etc.) são feitas **só nos cultos oficiais**: os eventos gerados dos **cultos fixos** (hoje quarta, domingo de manhã e domingo à noite).
+- Conferências, reuniões, ensaios e demais eventos **não pedem contagem**: não aparecem no painel, não contam como "sem contagem", não entram nas médias nem no relatório em PDF.
+- O filtro do painel lista só os cultos fixos. Se o master mudar os cultos fixos, as métricas acompanham.
+- O banco recusa contagem em evento que não é culto oficial. O que já tinha sido contado em outros eventos continua guardado, mas sai do painel.
