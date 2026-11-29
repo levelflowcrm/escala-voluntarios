@@ -36,7 +36,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 
 ### Produção (permissão para montar a programação)
 - **William Oliveira**, **Venderson Nunes** e **Luciano Oliveira (admin master)**. William e Venderson são facilitadores do ministério "Produção" (não são administradores).
-- **Venderson Nunes**: cadastrado em 29/11 **sem e-mail e sem celular**. Falta o e-mail (conta Google) para ele conseguir entrar; o celular (11) 91330-3537 deve entrar **junto com o e-mail**, porque salvar o celular dispara a boas-vindas por WhatsApp pedindo para entrar com o e-mail cadastrado.
+- **Venderson Nunes**: cadastrado em 29/11 com e-mail nasci.eventos@gmail.com e celular 11 91330-3537 (boas-vindas por WhatsApp enfileirada ao salvar o celular).
 
 ### A confirmar
 - Teste real do push no celular (ativar avisos e abrir uma vaga).
@@ -68,7 +68,6 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 
 ## Pendências
 
-- E-mail e celular do Venderson Nunes (ver acima).
 - Revogar tokens de teste do Supabase que tenham sobrado (https://supabase.com/dashboard/account/tokens).
 - Avisos de lint antigos em `public/sw.js` (variável `e` não usada); inofensivos.
 - Cadastro de funções e facilitadores de ministérios que ainda não têm.
