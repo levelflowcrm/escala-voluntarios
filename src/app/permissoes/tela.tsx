@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { definirAdmin, definirCoordenador } from "./acoes";
+import { definirAdmin, definirCoordenador, definirProducao } from "./acoes";
 
 export type PessoaPerm = {
   pessoa_id: string;
@@ -12,6 +12,7 @@ export type PessoaPerm = {
   master: boolean;
   coordena: string[];
   times: { ministerioId: string; papel: string }[];
+  producao: boolean; // monta a programação do culto
 };
 
 /** O que a pessoa é no app, do maior poder para o menor. */
@@ -96,6 +97,12 @@ export function TelaPermissoes({
                 if (confirm(p.admin ? `Remover ${p.nome} de administrador?` : `Tornar ${p.nome} administrador? Terá acesso total.`))
                   rodar(() => definirAdmin(p.pessoa_id, !p.admin));
               }}
+            />
+            <Chave
+              rotulo="Produção (programação do culto)"
+              ligado={p.producao}
+              desabilitado={ocupado || !souMaster}
+              aoMudar={() => rodar(() => definirProducao(p.pessoa_id, !p.producao))}
             />
             {ministerios.map((m) => (
               <Chave

@@ -7,7 +7,7 @@ import { agruparTime, type LinhaTime } from "@/lib/time-de-hoje";
 import { deveAvisarDisponibilidade, proximoMes } from "@/lib/disponibilidade-mes";
 import { TelaInicio, type Linha } from "./tela-inicio";
 
-const CAMPOS = "id, papel, status, motivo, chegou_em, eventos!inner(titulo, inicio, cor), funcoes(nome), ministerios(nome)";
+const CAMPOS = "id, papel, status, motivo, chegou_em, eventos!inner(id, titulo, inicio, cor), funcoes(nome), ministerios(nome)";
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
@@ -174,6 +174,23 @@ export default async function Inicio() {
   const timeDeHoje = agruparTime((timeLinhas ?? []) as LinhaTime[]);
   const { data: verRepertorio } = await supabase.rpc("pode_ver_repertorio");
   const { data: verMetricas } = await supabase.rpc("pode_ver_metricas");
+  // Programação do culto: a Produção monta; o voluntário vê a publicada dos cultos em que está escalado (próximos 7 dias)
+  const { data: producao } = await supabase.rpc("sou_producao");
+  const seteDias = Date.now() + 7 * 86_400_000;
+  const meusEventos = proximas.filter((e) => e.status !== "recusado" && new Date(e.eventos.inicio).getTime() < seteDias && e.eventos.id);
+  let programacoes: { eventoId: string; titulo: string; inicio: string }[] = [];
+  if (meusEventos.length) {
+    const { data: progs } = await supabase
+      .from("programacoes_culto")
+      .select("evento_id")
+      .eq("publicado", true)
+      .in("evento_id", meusEventos.map((e) => e.eventos.id as string));
+    const publicadas = new Set((progs ?? []).map((p) => p.evento_id as string));
+    const vistos = new Set<string>();
+    programacoes = meusEventos
+      .filter((e) => publicadas.has(e.eventos.id as string) && !vistos.has(e.eventos.id as string) && vistos.add(e.eventos.id as string))
+      .map((e) => ({ eventoId: e.eventos.id as string, titulo: e.eventos.titulo, inicio: e.eventos.inicio }));
+  }
   // Surpresa de aniversário (aparece a partir das 9h, no próprio aparelho)
   const hojeSp = diaNoFuso(new Date());
   const [{ data: meus }, { data: fotoLinha }, { data: igrejaLinha }] = await Promise.all([
@@ -191,6 +208,8 @@ export default async function Inicio() {
       timeDeHoje={timeDeHoje}
       repertorio={!!verRepertorio}
       metricas={!!verMetricas}
+      producao={!!producao}
+      programacoes={programacoes}
       parabens={aniversarioHoje ? { nome: (pessoa?.nome ?? "").split(" ")[0], dia: hojeSp, foto: fotoLinha?.foto ?? null, igreja: nomeIgreja.replace(/^Igreja\s+/, "") } : null}
       admin={!!admin}
       proximas={proximas}

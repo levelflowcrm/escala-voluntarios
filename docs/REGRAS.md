@@ -246,3 +246,11 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Conferências, reuniões, ensaios e demais eventos **não pedem contagem**: não aparecem no painel, não contam como "sem contagem", não entram nas médias nem no relatório em PDF.
 - O filtro do painel lista só os cultos fixos. Se o master mudar os cultos fixos, as métricas acompanham.
 - O banco recusa contagem em evento que não é culto oficial. O que já tinha sido contado em outros eventos continua guardado, mas sai do painel.
+
+## Programação do culto (29/11)
+
+- Só quem tem a permissão **Produção** monta e publica (o master liga/desliga em Permissões). Têm a permissão: **William Oliveira**, **Venderson Nunes** e o **administrador master** (levelflowcrm@gmail.com).
+- Cada momento tem emoji (lista fixa), nome, responsável e duração. Os horários são calculados a partir do início do evento. A duração vai de 1 a 240 minutos (botões − e + de 1 em 1, ou digitando).
+- Rascunho: só a Produção vê. Publicada: todos da igreja veem em /programacao.
+- Ao publicar, os voluntários escalados no evento (todos os ministérios) recebem WhatsApp e push; quem publicou não. Numa alteração depois de publicada, a Produção escolhe se avisa de novo.
+- Programação nova começa da última publicada do mesmo culto fixo; se não houver, do modelo (abertura e louvor, oração da fé, Nasci News, convidados de primeira vez, dízimos e ofertas, palavra oficial).
