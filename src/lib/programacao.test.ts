@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { calcularHorarios, duracaoTotal, horaCurta, ICONES, MODELO_PADRAO, validarItens } from "./programacao";
+import { calcularHorarios, destinoDoArraste, moverItem, duracaoTotal, horaCurta, ICONES, MODELO_PADRAO, validarItens } from "./programacao";
 
 describe("calcularHorarios", () => {
   it("soma as durações a partir do início do culto (modelo da arte: 9h)", () => {
@@ -34,5 +34,27 @@ describe("validarItens", () => {
     const lista = sql.match(/select p in \(([^)]*)\)/)?.[1] ?? "";
     const doBanco = [...lista.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(ICONES.map((i) => i.icone)).toEqual(doBanco);
+  });
+});
+
+describe("arrastar para reordenar", () => {
+  it("moverItem leva o item para a nova posição sem mexer no resto", () => {
+    expect(moverItem(["a", "b", "c", "d"], 0, 2)).toEqual(["b", "c", "a", "d"]);
+    expect(moverItem(["a", "b", "c", "d"], 3, 0)).toEqual(["d", "a", "b", "c"]);
+    expect(moverItem(["a", "b", "c"], 1, 1)).toEqual(["a", "b", "c"]);
+    expect(moverItem(["a", "b", "c"], 0, 99)).toEqual(["b", "c", "a"]);
+  });
+
+  it("destinoDoArraste usa o meio de cada cartão", () => {
+    const caixas = [
+      { top: 0, height: 100 },
+      { top: 110, height: 100 },
+      { top: 220, height: 100 },
+    ];
+    expect(destinoDoArraste(10, caixas)).toBe(0);
+    expect(destinoDoArraste(49, caixas)).toBe(0);
+    expect(destinoDoArraste(51, caixas)).toBe(1);
+    expect(destinoDoArraste(165, caixas)).toBe(2);
+    expect(destinoDoArraste(999, caixas)).toBe(2);
   });
 });
