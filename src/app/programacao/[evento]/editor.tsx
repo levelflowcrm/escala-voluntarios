@@ -124,7 +124,7 @@ export function EditorProgramacao({
     <div className="flex flex-col gap-4">
       {origem !== "salva" && (
         <p className="rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-          {origem === "ultima" ? "Comecei com a última programação publicada desse culto. Ajuste o que mudou." : "Comecei com o modelo do culto. Preencha os responsáveis."}
+          {origem === "ultima" ? "Comece pela última programação publicada deste culto e ajuste o que mudou." : "Comece pelo modelo do culto e preencha os responsáveis."}
         </p>
       )}
 

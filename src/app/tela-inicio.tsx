@@ -13,7 +13,7 @@ import { Resposta } from "./resposta";
 import { IconeAgenda, IconeAniversariantes, IconePermissoes, IconeEquilibrio, IconeProgramacaoTopo } from "./icones-topo";
 import { BotaoAgenda } from "./botao-agenda";
 import { AvisosNoCelular } from "./avisos-no-celular";
-import { IconeMontarEscala, IconeVoluntarios, IconeCompromissos, IconeMinhasEscalas, IconeDisponibilidade, IconeVagas, IconeOcorrencias, IconeProgramacao, IconeSugestoes, IconeErroOuIdeia, IconeApoie, IconePop } from "./icones-botoes";
+import { IconeMontarEscala, IconeVoluntarios, IconeCompromissos, IconeProgramacaoGrande, IconeMinhasEscalas, IconeDisponibilidade, IconeVagas, IconeOcorrencias, IconeProgramacao, IconeSugestoes, IconeErroOuIdeia, IconeApoie, IconePop } from "./icones-botoes";
 import { Sino } from "./sino";
 import type { Pendencias } from "@/lib/pendencias";
 import { BOTAO_COMPROMISSO, CARTAO_COMPROMISSO, TEXTO_COMPROMISSO, rotuloCompromisso } from "@/lib/compromissos";
@@ -213,6 +213,13 @@ export function TelaInicio({
             <span>Compromissos<br />do time</span>
           </Link>
         )}
+        <Link
+          href="/programacao"
+          className="flex min-h-[5.5rem] py-2 min-w-[45%] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-center border border-neutral-300 font-medium dark:border-neutral-700"
+        >
+          <IconeProgramacaoGrande />
+          <span>Programação<br />do culto</span>
+        </Link>
         <Link
           href="/minhas-escalas"
           className="flex min-h-[5.5rem] py-2 min-w-[45%] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-center border border-neutral-300 font-medium dark:border-neutral-700"
