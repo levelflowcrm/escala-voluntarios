@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { calcularHorarios, CIRCULO_EMOJI, duracaoTotal, horaCurta, ICONES, validarItens, type ItemProgramacao } from "@/lib/programacao";
+import { calcularHorarios, duracaoTotal, horaCurta, ICONES, validarItens, type ItemProgramacao } from "@/lib/programacao";
 import { salvarProgramacao } from "../acoes";
 import { VisualProgramacao } from "../visual";
 
@@ -16,12 +16,12 @@ function SeletorEmoji({ valor, aoEscolher }: { valor: string; aoEscolher: (v: st
         type="button"
         onClick={() => setAberto((a) => !a)}
         aria-label="Escolher emoji"
-        className={`flex h-12 w-12 items-center justify-center text-2xl ${CIRCULO_EMOJI}`}
+        className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-amber-400 text-2xl"
       >
         {valor}
       </button>
       {aberto && (
-        <div className="absolute left-0 top-14 z-10 grid w-64 grid-cols-4 gap-1 rounded-xl border border-amber-300 bg-amber-50 p-2 shadow-xl">
+        <div className="absolute left-0 top-14 z-10 grid w-64 grid-cols-4 gap-1 rounded-xl border border-neutral-300 bg-white p-2 shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
           {ICONES.map((i) => (
             <button
               key={i.icone}
@@ -30,10 +30,10 @@ function SeletorEmoji({ valor, aoEscolher }: { valor: string; aoEscolher: (v: st
                 aoEscolher(i.icone);
                 setAberto(false);
               }}
-              className={`flex flex-col items-center rounded-lg p-1.5 text-xl ${i.icone === valor ? "bg-amber-200 ring-1 ring-amber-400" : ""}`}
+              className={`flex flex-col items-center rounded-lg p-1.5 text-xl ${i.icone === valor ? "bg-amber-100 dark:bg-amber-900/40" : ""}`}
             >
               {i.icone}
-              <span className="text-[10px] text-neutral-700">{i.nome}</span>
+              <span className="text-[10px] text-neutral-500">{i.nome}</span>
             </button>
           ))}
         </div>

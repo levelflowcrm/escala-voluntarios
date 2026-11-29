@@ -1,4 +1,4 @@
-import { calcularHorarios, CIRCULO_EMOJI, duracaoTotal, horaCurta, type ItemProgramacao } from "@/lib/programacao";
+import { calcularHorarios, duracaoTotal, horaCurta, type ItemProgramacao } from "@/lib/programacao";
 
 /**
  * A programação no estilo da arte da Produção: fundo escuro, título em dourado,
@@ -29,7 +29,7 @@ export function VisualProgramacao({ titulo, inicio, itens }: { titulo: string; i
       <ol className="flex flex-col">
         {itens.map((it, i) => (
           <li key={i} className="flex items-center gap-3 border-b border-amber-500/20 py-3 last:border-0">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center text-xl ${CIRCULO_EMOJI}`} aria-hidden>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-amber-400/70 text-xl" aria-hidden>
               {it.icone}
             </span>
             <div className="min-w-0 flex-1 border-l border-amber-500/40 pl-3">
