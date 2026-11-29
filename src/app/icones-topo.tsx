@@ -45,6 +45,19 @@ export function IconeAgenda() {
   );
 }
 
+/** Prancheta com a ordem do culto e um relógio: programação (ordem e horários). */
+export function IconeProgramacaoTopo() {
+  return (
+    <Icone href="/programacao" nome="Programação do culto">
+      <rect x="3" y="4" width="11.5" height="17" rx="2" />
+      <rect x="6.25" y="2.5" width="5" height="3" rx="1" />
+      <path d="M6.5 10h5M6.5 13.5h5M6.5 17h3" />
+      <circle cx="18.5" cy="16.5" r="3.5" />
+      <path d="M18.5 15v1.5l1 1" />
+    </Icone>
+  );
+}
+
 export function IconePermissoes() {
   return (
     <Icone href="/permissoes" nome="Permissões da equipe">

@@ -10,7 +10,7 @@ import { CORES } from "@/lib/cores-evento";
 import { diasAte, fmtDataHora } from "@/lib/datas";
 import { sair } from "./acoes";
 import { Resposta } from "./resposta";
-import { IconeAgenda, IconeAniversariantes, IconePermissoes, IconeEquilibrio } from "./icones-topo";
+import { IconeAgenda, IconeAniversariantes, IconePermissoes, IconeEquilibrio, IconeProgramacaoTopo } from "./icones-topo";
 import { BotaoAgenda } from "./botao-agenda";
 import { AvisosNoCelular } from "./avisos-no-celular";
 import { IconeMontarEscala, IconeVoluntarios, IconeCompromissos, IconeMinhasEscalas, IconeDisponibilidade, IconeVagas, IconeOcorrencias, IconeProgramacao, IconeSugestoes, IconeErroOuIdeia, IconeApoie, IconePop } from "./icones-botoes";
@@ -146,6 +146,7 @@ export function TelaInicio({
           <div className="flex flex-wrap items-center justify-end gap-2">
             {admin && <IconePermissoes />}
             <IconeAgenda />
+            <IconeProgramacaoTopo />
             {coordenador && <IconeEquilibrio />}
             {coordenador && <IconeAniversariantes />}
             <Sino novos={novosComunicados} />
