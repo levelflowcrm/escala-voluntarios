@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push"; // web-push 4 é ESM e não tem export default
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { emSilencio } from "./whatsapp";
 
