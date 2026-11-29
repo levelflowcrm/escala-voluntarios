@@ -53,6 +53,27 @@ export function calcularHorarios(inicio: string | Date, itens: Pick<ItemPrograma
   return { inicios, fim: new Date(t0 + acumulado * 60_000), totalMin: acumulado };
 }
 
+/** Move um item de posição (arrastar ou setas), devolvendo uma lista nova. */
+export function moverItem<T>(lista: T[], de: number, para: number): T[] {
+  if (de === para || de < 0 || de >= lista.length) return lista;
+  const destino = Math.max(0, Math.min(lista.length - 1, para));
+  const nova = [...lista];
+  const [item] = nova.splice(de, 1);
+  nova.splice(destino, 0, item);
+  return nova;
+}
+
+/**
+ * Para onde o item arrastado vai: a posição do primeiro cartão cujo meio está abaixo do dedo
+ * (ou o último, se o dedo passou de todos). `caixas` são o topo e a altura de cada cartão na tela.
+ */
+export function destinoDoArraste(y: number, caixas: { top: number; height: number }[]): number {
+  for (let i = 0; i < caixas.length; i++) {
+    if (y < caixas[i].top + caixas[i].height / 2) return i;
+  }
+  return Math.max(0, caixas.length - 1);
+}
+
 /** "105" → "1h45"; "40" → "40 min". */
 export function duracaoTotal(min: number): string {
   if (min < 60) return `${min} min`;

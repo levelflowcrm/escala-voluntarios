@@ -1,11 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { calcularHorarios, duracaoTotal, horaCurta, ICONES, validarItens, type ItemProgramacao } from "@/lib/programacao";
+import { useRef, useState, useTransition } from "react";
+import { calcularHorarios, destinoDoArraste, duracaoTotal, horaCurta, ICONES, moverItem, validarItens, type ItemProgramacao } from "@/lib/programacao";
 import { salvarProgramacao } from "../acoes";
 import { VisualProgramacao } from "../visual";
 
 const campo = "w-full rounded-lg border border-neutral-300 bg-transparent px-3 dark:border-neutral-700";
+/** Item no editor: o momento + uma chave fixa, para o React não trocar os campos ao reordenar. */
+type ItemEditor = ItemProgramacao & { chave: number };
+let proximaChave = 1;
+const comChave = (it: ItemProgramacao): ItemEditor => ({ ...it, chave: proximaChave++ });
+
 const botaoPeq = "flex h-9 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-300 text-sm disabled:opacity-30 dark:border-neutral-700";
 
 function SeletorEmoji({ valor, aoEscolher }: { valor: string; aoEscolher: (v: string) => void }) {
@@ -57,7 +62,11 @@ export function EditorProgramacao({
   publicado: boolean;
   origem: "salva" | "ultima" | "modelo";
 }) {
-  const [itens, setItens] = useState<ItemProgramacao[]>(inicial);
+  const [itens, setItens] = useState<ItemEditor[]>(() => inicial.map(comChave));
+  // Arrastar: índice do momento que está sendo arrastado (ref para os eventos do ponteiro)
+  const [arrastando, setArrastando] = useState<number | null>(null);
+  const arrasteRef = useRef<number | null>(null);
+  const listaRef = useRef<HTMLOListElement>(null);
   const [jaPublicado, setJaPublicado] = useState(publicado);
   const [avisarDeNovo, setAvisarDeNovo] = useState(false);
   const [previa, setPrevia] = useState(false);
@@ -66,12 +75,32 @@ export function EditorProgramacao({
   const { inicios, fim, totalMin } = calcularHorarios(inicio, itens);
 
   const mudar = (i: number, parte: Partial<ItemProgramacao>) => setItens((l) => l.map((it, j) => (j === i ? { ...it, ...parte } : it)));
-  const mover = (i: number, d: -1 | 1) =>
-    setItens((l) => {
-      const n = [...l];
-      [n[i], n[i + d]] = [n[i + d], n[i]];
-      return n;
-    });
+  const mover = (i: number, d: -1 | 1) => setItens((l) => moverItem(l, i, i + d));
+
+  const comecarArraste = (i: number, e: React.PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    arrasteRef.current = i;
+    setArrastando(i);
+  };
+  const arrastar = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const de = arrasteRef.current;
+    if (de === null || !listaRef.current) return;
+    // Rola a tela quando o dedo chega perto da borda
+    if (e.clientY < 80) window.scrollBy(0, -12);
+    else if (e.clientY > window.innerHeight - 80) window.scrollBy(0, 12);
+    const caixas = Array.from(listaRef.current.children).map((el) => el.getBoundingClientRect());
+    const para = destinoDoArraste(e.clientY, caixas);
+    if (para !== de) {
+      setItens((l) => moverItem(l, de, para));
+      arrasteRef.current = para;
+      setArrastando(para);
+    }
+  };
+  const soltar = () => {
+    arrasteRef.current = null;
+    setArrastando(null);
+  };
 
   const salvar = (publicar: boolean) =>
     iniciar(async () => {
@@ -95,7 +124,7 @@ export function EditorProgramacao({
     <div className="flex flex-col gap-4">
       {origem !== "salva" && (
         <p className="rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-          {origem === "ultima" ? "Comecei com a última programação publicada desse culto. Ajuste o que mudou." : "Comecei com o modelo do culto. Preencha os responsáveis."}
+          {origem === "ultima" ? "Comece pela última programação publicada deste culto e ajuste o que mudou." : "Comece pelo modelo do culto e preencha os responsáveis."}
         </p>
       )}
 
@@ -115,10 +144,30 @@ export function EditorProgramacao({
           <p className="text-sm text-neutral-500">
             Início às <strong>{horaCurta(new Date(inicio))}</strong> · término previsto às <strong>{horaCurta(fim)}</strong> ({duracaoTotal(totalMin)})
           </p>
-          <ol className="flex flex-col gap-3">
+          <p className="-mt-2 text-xs text-neutral-500">Segure a alça ⠿ e arraste para mudar a ordem.</p>
+          <ol ref={listaRef} className="flex flex-col gap-3">
             {itens.map((it, i) => (
-              <li key={i} className="flex flex-col gap-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
-                <div className="flex items-start gap-3">
+              <li
+                key={it.chave}
+                className={`flex flex-col gap-2 rounded-xl border p-3 transition-shadow ${
+                  arrastando === i
+                    ? "border-violet-500 bg-violet-50 shadow-lg ring-2 ring-violet-400 dark:bg-violet-950/40"
+                    : "border-neutral-200 dark:border-neutral-800"
+                }`}
+              >
+                <div className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Arrastar o momento ${i + 1} para mudar a ordem`}
+                    title="Segure e arraste"
+                    onPointerDown={(e) => comecarArraste(i, e)}
+                    onPointerMove={arrastar}
+                    onPointerUp={soltar}
+                    onPointerCancel={soltar}
+                    className="flex h-12 w-6 shrink-0 cursor-grab touch-none select-none items-center justify-center text-xl text-neutral-400 active:cursor-grabbing"
+                  >
+                    ⠿
+                  </button>
                   <SeletorEmoji valor={it.icone} aoEscolher={(v) => mudar(i, { icone: v })} />
                   <div className="flex flex-1 flex-col gap-2">
                     <input className={`${campo} h-10 font-medium`} maxLength={60} placeholder="Momento (ex.: Oração da fé)" value={it.titulo} onChange={(e) => mudar(i, { titulo: e.target.value })} />
@@ -152,7 +201,7 @@ export function EditorProgramacao({
           <button
             type="button"
             disabled={itens.length >= 30}
-            onClick={() => setItens((l) => [...l, { icone: "🎤", titulo: "", responsavel: "", minutos: 5 }])}
+            onClick={() => setItens((l) => [...l, comChave({ icone: "🎤", titulo: "", responsavel: "", minutos: 5 })])}
             className="h-11 rounded-xl border border-dashed border-neutral-400 text-sm font-medium dark:border-neutral-600"
           >
             + Adicionar momento
