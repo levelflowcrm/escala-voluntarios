@@ -12,15 +12,15 @@ type LinhaFicha = {
 export type Contexto = {
   areas: { id: string; nome: string }[];
   cadeiras: number;
-  tipos: { id: string; nome: string }[];
+  tipos: { id: string; nome: string }[]; // só os cultos fixos (cultos oficiais)
 };
 
-/** Áreas de contagem, capacidade e tipos de evento da igreja. */
+/** Áreas de contagem, capacidade e cultos fixos da igreja (as métricas são só dos cultos oficiais). */
 export async function carregarContexto(supabase: Cliente): Promise<Contexto> {
   const [{ data: areas }, { data: cfg }, { data: tipos }] = await Promise.all([
     supabase.from("areas_contagem").select("id, nome").eq("ativo", true).order("ordem"),
     supabase.from("metricas_config").select("cadeiras_total").maybeSingle(),
-    supabase.from("tipos_evento").select("id, nome").eq("ativo", true).order("nome"),
+    supabase.from("tipos_evento").select("id, nome").eq("ativo", true).not("dia_semana", "is", null).order("dia_semana").order("hora"),
   ]);
   return { areas: areas ?? [], cadeiras: cfg?.cadeiras_total ?? CADEIRAS_PADRAO, tipos: tipos ?? [] };
 }
@@ -35,10 +35,18 @@ async function paginar<T>(pagina: (de: number, ate: number) => PromiseLike<{ dat
   }
 }
 
-/** Eventos já iniciados entre `de` e `ate`, com o que foi contado em cada um. */
+/**
+ * Cultos oficiais (eventos gerados de um culto fixo: quarta e domingo manhã/noite) entre `de` e `ate`,
+ * com o que foi contado em cada um. Conferências, reuniões e outros eventos não entram nas métricas.
+ */
 export async function carregarFichas(supabase: Cliente, de: Date, ate: Date, tipo?: string): Promise<Ficha[]> {
   const eventos = await paginar<LinhaEvento>((a, b) => {
-    let q = supabase.from("eventos").select("id, titulo, inicio, tipo_evento_id, tipos_evento(nome)").gte("inicio", de.toISOString()).lt("inicio", ate.toISOString());
+    let q = supabase
+      .from("eventos")
+      .select("id, titulo, inicio, tipo_evento_id, tipos_evento!inner(nome)")
+      .not("tipos_evento.dia_semana", "is", null)
+      .gte("inicio", de.toISOString())
+      .lt("inicio", ate.toISOString());
     if (tipo) q = q.eq("tipo_evento_id", tipo);
     return q.order("inicio").range(a, b) as unknown as PromiseLike<{ data: LinhaEvento[] | null }>;
   });

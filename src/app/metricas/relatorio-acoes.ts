@@ -28,6 +28,8 @@ export async function enviarRelatorio(evento: string): Promise<ResultadoRelatori
 
   const { data: ev } = await supabase.from("eventos").select("id, titulo, inicio, igreja_id").eq("id", evento).maybeSingle();
   if (!ev) return falha("Evento não encontrado.");
+  const { data: oficial } = await supabase.rpc("culto_oficial", { p_evento: evento });
+  if (!oficial) return falha("O relatório é só dos cultos oficiais (quarta e domingo).");
   const inicio = new Date(ev.inicio);
   const ctx = await carregarContexto(supabase);
   const anoEvento = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(inicio));

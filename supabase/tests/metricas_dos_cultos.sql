@@ -28,8 +28,13 @@ begin
   if n <> 9 then raise exception 'FALHOU: esperava 9 áreas, achei %', n; end if;
   if (select cadeiras_total from metricas_config where igreja_id = ig) <> 2055 then raise exception 'FALHOU: capacidade padrão'; end if;
 
-  insert into eventos (igreja_id, titulo, inicio) values (ig, 'Culto métricas', now() - interval '2 hours') returning id into ev;
-  insert into eventos (igreja_id, titulo, inicio) values (ig, 'Culto futuro', now() + interval '3 days') returning id into ev_fut;
+  -- Métricas valem só em culto oficial (evento de um culto fixo)
+  insert into eventos (igreja_id, titulo, inicio, tipo_evento_id)
+    values (ig, 'Culto métricas', now() - interval '2 hours', (select id from tipos_evento where igreja_id = ig and dia_semana is not null order by nome limit 1))
+    returning id into ev;
+  insert into eventos (igreja_id, titulo, inicio, tipo_evento_id)
+    values (ig, 'Culto futuro', now() + interval '3 days', (select id from tipos_evento where igreja_id = ig and dia_semana is not null order by nome limit 1))
+    returning id into ev_fut;
   insert into escalas_ministerio (evento_id, ministerio_id, publicada) values (ev, lv, true);
   insert into escalas (evento_id, ministerio_id, funcao_id, pessoa_id, status, chegou_em) values (ev, lv, fl, l, 'confirmado', now() - interval '90 minutes');
 

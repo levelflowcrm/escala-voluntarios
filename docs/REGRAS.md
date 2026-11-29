@@ -240,9 +240,16 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - **Sem envio em dobro**: cada rotina reserva a mensagem antes de enviar; a reserva vale 5 minutos.
 - O risco de bloqueio continua enquanto o envio for pela Uazapi (não oficial); a solução definitiva é a API oficial do WhatsApp.
 
+## Métricas só nos cultos oficiais (29/11)
+
+- As métricas (contagem de público, online, voluntários, estacionamento etc.) são feitas **só nos cultos oficiais**: os eventos gerados dos **cultos fixos** (hoje quarta, domingo de manhã e domingo à noite).
+- Conferências, reuniões, ensaios e demais eventos **não pedem contagem**: não aparecem no painel, não contam como "sem contagem", não entram nas médias nem no relatório em PDF.
+- O filtro do painel lista só os cultos fixos. Se o master mudar os cultos fixos, as métricas acompanham.
+- O banco recusa contagem em evento que não é culto oficial. O que já tinha sido contado em outros eventos continua guardado, mas sai do painel.
+
 ## Programação do culto (29/11)
 
-- Só quem tem a permissão **Produção** monta e publica (o master liga/desliga em Permissões). Começam com ela: **Vanderson**, **William** e o **administrador master** (levelflowcrm@gmail.com).
+- Só quem tem a permissão **Produção** monta e publica (o master liga/desliga em Permissões). Têm a permissão: **William Oliveira**, **Venderson Nunes** e o **administrador master** (levelflowcrm@gmail.com).
 - Cada momento tem emoji (lista fixa), nome, responsável e duração. Os horários são calculados a partir do início do evento. A duração vai de 1 a 240 minutos (botões − e + de 1 em 1, ou digitando).
 - Rascunho: só a Produção vê. Publicada: todos da igreja veem em /programacao.
 - Ao publicar, os voluntários escalados no evento (todos os ministérios) recebem WhatsApp e push; quem publicou não. Numa alteração depois de publicada, a Produção escolhe se avisa de novo.
