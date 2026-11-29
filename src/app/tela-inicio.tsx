@@ -25,6 +25,11 @@ const PAPEL: Record<string, string> = {
   responsavel_dia: "responsável do dia",
 };
 
+/** Botões principais da tela inicial: mesma altura e largura (a grade divide o espaço). */
+const botaoPrincipal =
+  "flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border px-1 text-center text-sm font-medium leading-tight";
+const botaoNeutro = "border-neutral-300 dark:border-neutral-700";
+
 const STATUS: Record<string, { texto: string; classe: string }> = {
   pendente: { texto: "Aguardando você", classe: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" },
   confirmado: { texto: "Confirmado", classe: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" },
@@ -178,55 +183,40 @@ export function TelaInicio({
         </Link>
       )}
 
-      <nav className="flex flex-wrap gap-2">
-        <Link
-          href="/vagas"
-          className="flex min-h-[5.5rem] py-2 basis-full flex-col items-center justify-center gap-1.5 rounded-xl text-center border border-neutral-300 font-medium dark:border-neutral-700"
-        >
-          <IconeVagas />
-          Vagas abertas
-        </Link>
+      {/* Botões principais: todos do mesmo tamanho, agrupados por assunto.
+          Facilitador (3 linhas de 2): gestão do time · minha escala · culto e agenda do time.
+          Voluntário: minha escala e programação, numa linha de 3. */}
+      <nav className={`grid gap-2 ${coordenador ? "grid-cols-2" : "grid-cols-3"}`}>
         {coordenador && (
-          <Link
-            href="/montar"
-            className="flex min-h-[5.5rem] py-2 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-center bg-violet-600 font-medium text-white"
-          >
-            <IconeMontarEscala />
-            Montar escala
-          </Link>
+          <>
+            <Link href="/montar" className={`${botaoPrincipal} border-violet-600 bg-violet-600 text-white`}>
+              <IconeMontarEscala />
+              <span>Montar escala</span>
+            </Link>
+            <Link href="/voluntarios" className={`${botaoPrincipal} ${botaoNeutro}`}>
+              <IconeVoluntarios />
+              <span>Voluntários</span>
+            </Link>
+          </>
         )}
-        {coordenador && (
-          <Link
-            href="/voluntarios"
-            className="flex min-h-[5.5rem] py-2 min-w-[45%] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-center border border-neutral-300 font-medium dark:border-neutral-700"
-          >
-            <IconeVoluntarios />
-            Voluntários
-          </Link>
-        )}
-        {coordenador && (
-          <Link
-            href="/compromissos"
-            className={`flex min-h-[5.5rem] py-2 min-w-[45%] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-center border font-medium ${BOTAO_COMPROMISSO}`}
-          >
-            <IconeCompromissos />
-            <span>Compromissos<br />do time</span>
-          </Link>
-        )}
-        <Link
-          href="/programacao"
-          className="flex min-h-[5.5rem] py-2 min-w-[45%] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-center border border-neutral-300 font-medium dark:border-neutral-700"
-        >
-          <IconeProgramacaoGrande />
-          <span>Programação<br />do culto</span>
-        </Link>
-        <Link
-          href="/minhas-escalas"
-          className="flex min-h-[5.5rem] py-2 min-w-[45%] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-center border border-neutral-300 font-medium dark:border-neutral-700"
-        >
+        <Link href="/minhas-escalas" className={`${botaoPrincipal} ${botaoNeutro}`}>
           <IconeMinhasEscalas />
-          Minhas escalas
+          <span>Minhas escalas</span>
         </Link>
+        <Link href="/vagas" className={`${botaoPrincipal} ${botaoNeutro}`}>
+          <IconeVagas />
+          <span>Vagas abertas</span>
+        </Link>
+        <Link href="/programacao" className={`${botaoPrincipal} ${botaoNeutro}`}>
+          <IconeProgramacaoGrande />
+          <span>Programação do culto</span>
+        </Link>
+        {coordenador && (
+          <Link href="/compromissos" className={`${botaoPrincipal} ${BOTAO_COMPROMISSO}`}>
+            <IconeCompromissos />
+            <span>Compromissos do time</span>
+          </Link>
+        )}
       </nav>
 
       <AvisosNoCelular />
