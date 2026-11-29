@@ -22,6 +22,13 @@ export const ICONES: { icone: string; nome: string }[] = [
   { icone: "⏱️", nome: "Intervalo" },
 ];
 
+/**
+ * Círculo dos emojis: fundo dourado claro, para emojis escuros (🎵, 🎤, 🎬) aparecerem
+ * no fundo escuro da programação e no tema escuro do app. Classes por extenso para o Tailwind.
+ */
+export const CIRCULO_EMOJI =
+  "rounded-full border border-amber-300 bg-gradient-to-b from-amber-50 to-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.25)]";
+
 /** Modelo do culto (o mesmo da arte que a Produção já usa). */
 export const MODELO_PADRAO: ItemProgramacao[] = [
   { icone: "🎵", titulo: "Abertura e louvor", responsavel: "", minutos: 25 },
