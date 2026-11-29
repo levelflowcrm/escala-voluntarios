@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { calcularHorarios, duracaoTotal, horaCurta, ICONES, MODELO_PADRAO, validarItens } from "./programacao";
+import { ajustarMinutos, calcularHorarios, duracaoTotal, horaCurta, ICONES, MODELO_PADRAO, validarItens } from "./programacao";
 
 describe("calcularHorarios", () => {
   it("soma as durações a partir do início do culto (modelo da arte: 9h)", () => {
@@ -8,6 +8,21 @@ describe("calcularHorarios", () => {
     expect(inicios.map(horaCurta)).toEqual(["9h", "9h25", "9h27", "9h30", "9h33", "9h53"]);
     expect(horaCurta(fim)).toBe("10h33");
     expect(totalMin).toBe(93);
+  });
+});
+
+describe("ajustarMinutos (botões − e +)", () => {
+  it("anda de 5 em 5 e encaixa no múltiplo de 5", () => {
+    expect(ajustarMinutos(25, 1)).toBe(30);
+    expect(ajustarMinutos(25, -1)).toBe(20);
+    expect(ajustarMinutos(2, 1)).toBe(5);
+    expect(ajustarMinutos(27, -1)).toBe(25);
+    expect(ajustarMinutos(27, 1)).toBe(30);
+  });
+  it("respeita os limites de 1 e 240 minutos", () => {
+    expect(ajustarMinutos(5, -1)).toBe(1);
+    expect(ajustarMinutos(3, -1)).toBe(1);
+    expect(ajustarMinutos(240, 1)).toBe(240);
   });
 });
 

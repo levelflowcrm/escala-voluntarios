@@ -53,6 +53,17 @@ export function calcularHorarios(inicio: string | Date, itens: Pick<ItemPrograma
   return { inicios, fim: new Date(t0 + acumulado * 60_000), totalMin: acumulado };
 }
 
+/**
+ * Botões − e + da duração: andam de 5 em 5 e "encaixam" no múltiplo de 5 mais próximo
+ * (2 → + → 5; 27 → − → 25). Mínimo 1, máximo 240. Digitar continua aceitando qualquer minuto.
+ */
+export const PASSO_MINUTOS = 5;
+export function ajustarMinutos(atual: number, direcao: 1 | -1): number {
+  const m = Math.round(Number(atual) || 0);
+  const alvo = direcao === 1 ? Math.floor(m / PASSO_MINUTOS) * PASSO_MINUTOS + PASSO_MINUTOS : Math.ceil(m / PASSO_MINUTOS) * PASSO_MINUTOS - PASSO_MINUTOS;
+  return Math.min(240, Math.max(1, alvo));
+}
+
 /** "105" → "1h45"; "40" → "40 min". */
 export function duracaoTotal(min: number): string {
   if (min < 60) return `${min} min`;

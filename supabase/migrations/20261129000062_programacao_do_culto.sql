@@ -3,7 +3,8 @@
 -- avisos, ofertas, palavra...) com emoji, responsável e duração de cada momento.
 --
 --   * Quem cria e edita: só quem tem a permissão "Produção" (tabela equipe_producao).
---     O master liga/desliga na tela de Permissões. Já nasce ligada para o Vanderson.
+--     O master liga/desliga na tela de Permissões. Já nasce ligada para o Vanderson,
+--     o William e o administrador master (levelflowcrm@gmail.com).
 --   * Rascunho: só a Produção vê. Publicada: todos da igreja veem.
 --   * Ao publicar (e quando a Produção pede "avisar de novo" numa atualização), os
 --     voluntários escalados no evento recebem WhatsApp + push (tipo 'programacao').
@@ -40,11 +41,20 @@ begin
   end if;
 end $$;
 
--- Vanderson já começa com a permissão (só se houver exatamente uma pessoa com esse nome)
+-- Já começam com a permissão: Vanderson e William (cada nome só se houver exatamente uma
+-- pessoa com ele, para não dar acesso a alguém errado) e o administrador master.
 insert into equipe_producao (pessoa_id, igreja_id)
-select id, igreja_id from pessoas
- where ativo and nome ilike 'vanderson%'
-   and (select count(*) from pessoas where ativo and nome ilike 'vanderson%') = 1
+select p.id, p.igreja_id from pessoas p
+ cross join (values ('vanderson%'), ('william%')) as n(padrao)
+ where p.ativo and p.nome ilike n.padrao
+   and (select count(*) from pessoas x where x.ativo and x.nome ilike n.padrao) = 1
+on conflict do nothing;
+
+insert into equipe_producao (pessoa_id, igreja_id)
+select p.id, p.igreja_id from pessoas p
+ where p.ativo
+   and (lower(p.email) = 'levelflowcrm@gmail.com'
+        or exists (select 1 from administradores a where a.pessoa_id = p.id and a.master))
 on conflict do nothing;
 
 -- 2) Programação de cada evento

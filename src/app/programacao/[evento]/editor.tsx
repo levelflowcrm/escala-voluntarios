@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { calcularHorarios, duracaoTotal, horaCurta, ICONES, validarItens, type ItemProgramacao } from "@/lib/programacao";
+import { ajustarMinutos, calcularHorarios, duracaoTotal, horaCurta, ICONES, PASSO_MINUTOS, validarItens, type ItemProgramacao } from "@/lib/programacao";
 import { salvarProgramacao } from "../acoes";
 import { VisualProgramacao } from "../visual";
 
@@ -114,6 +114,7 @@ export function EditorProgramacao({
         <>
           <p className="text-sm text-neutral-500">
             Início às <strong>{horaCurta(new Date(inicio))}</strong> · término previsto às <strong>{horaCurta(fim)}</strong> ({duracaoTotal(totalMin)})
+            <span className="block text-xs">Os botões − e + mudam de {PASSO_MINUTOS} em {PASSO_MINUTOS} minutos. Para momentos curtos (2 ou 3 min), digite o número.</span>
           </p>
           <ol className="flex flex-col gap-3">
             {itens.map((it, i) => (
@@ -127,18 +128,19 @@ export function EditorProgramacao({
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-11 shrink-0 text-sm font-semibold text-amber-700 dark:text-amber-300">{horaCurta(inicios[i])}</span>
-                  <button type="button" className={botaoPeq} onClick={() => mudar(i, { minutos: Math.max(1, it.minutos - 1) })} aria-label="Menos 1 minuto">−</button>
+                  <button type="button" className={botaoPeq} onClick={() => mudar(i, { minutos: ajustarMinutos(it.minutos, -1) })} aria-label={`Menos ${PASSO_MINUTOS} minutos`}>−</button>
                   <input
                     type="number"
                     inputMode="numeric"
                     min={1}
                     max={240}
+                    step={PASSO_MINUTOS}
                     className="h-9 w-12 shrink-0 rounded-lg border border-neutral-300 bg-transparent text-center dark:border-neutral-700"
                     value={it.minutos}
                     onChange={(e) => mudar(i, { minutos: Number(e.target.value) || 0 })}
                     aria-label="Duração em minutos"
                   />
-                  <button type="button" className={botaoPeq} onClick={() => mudar(i, { minutos: Math.min(240, it.minutos + 1) })} aria-label="Mais 1 minuto">+</button>
+                  <button type="button" className={botaoPeq} onClick={() => mudar(i, { minutos: ajustarMinutos(it.minutos, 1) })} aria-label={`Mais ${PASSO_MINUTOS} minutos`}>+</button>
                   <span className="text-xs text-neutral-500">min</span>
                   <span className="ml-auto flex gap-1">
                     <button type="button" className={botaoPeq} disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir">↑</button>
@@ -152,7 +154,7 @@ export function EditorProgramacao({
           <button
             type="button"
             disabled={itens.length >= 30}
-            onClick={() => setItens((l) => [...l, { icone: "🎤", titulo: "", responsavel: "", minutos: 5 }])}
+            onClick={() => setItens((l) => [...l, { icone: "🎤", titulo: "", responsavel: "", minutos: PASSO_MINUTOS }])}
             className="h-11 rounded-xl border border-dashed border-neutral-400 text-sm font-medium dark:border-neutral-600"
           >
             + Adicionar momento

@@ -239,3 +239,11 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - **Proteções do número**: nada sai entre **22h e 7h** (fica na fila e sai de manhã); no máximo **300 mensagens por 24h** no total e **4 por pessoa**; pausa aleatória de 1 a 3 segundos entre mensagens.
 - **Sem envio em dobro**: cada rotina reserva a mensagem antes de enviar; a reserva vale 5 minutos.
 - O risco de bloqueio continua enquanto o envio for pela Uazapi (não oficial); a solução definitiva é a API oficial do WhatsApp.
+
+## Programação do culto (29/11)
+
+- Só quem tem a permissão **Produção** monta e publica (o master liga/desliga em Permissões). Começam com ela: **Vanderson**, **William** e o **administrador master** (levelflowcrm@gmail.com).
+- Cada momento tem emoji (lista fixa), nome, responsável e duração. Os horários são calculados a partir do início do evento. Os botões − e + andam de 5 em 5 minutos; digitar aceita qualquer duração de 1 a 240.
+- Rascunho: só a Produção vê. Publicada: todos da igreja veem em /programacao.
+- Ao publicar, os voluntários escalados no evento (todos os ministérios) recebem WhatsApp e push; quem publicou não. Numa alteração depois de publicada, a Produção escolhe se avisa de novo.
+- Programação nova começa da última publicada do mesmo culto fixo; se não houver, do modelo (abertura e louvor, oração da fé, Nasci News, convidados de primeira vez, dízimos e ofertas, palavra oficial).
