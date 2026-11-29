@@ -13,7 +13,7 @@ import { Resposta } from "./resposta";
 import { IconeAgenda, IconeAniversariantes, IconePermissoes, IconeEquilibrio } from "./icones-topo";
 import { BotaoAgenda } from "./botao-agenda";
 import { AvisosNoCelular } from "./avisos-no-celular";
-import { IconeMontarEscala, IconeVoluntarios, IconeCompromissos, IconeMinhasEscalas, IconeDisponibilidade, IconeVagas, IconeOcorrencias, IconeSugestoes, IconeErroOuIdeia, IconeApoie, IconePop } from "./icones-botoes";
+import { IconeMontarEscala, IconeVoluntarios, IconeCompromissos, IconeMinhasEscalas, IconeDisponibilidade, IconeVagas, IconeOcorrencias, IconeProgramacao, IconeSugestoes, IconeErroOuIdeia, IconeApoie, IconePop } from "./icones-botoes";
 import { Sino } from "./sino";
 import type { Pendencias } from "@/lib/pendencias";
 import { BOTAO_COMPROMISSO, CARTAO_COMPROMISSO, TEXTO_COMPROMISSO, rotuloCompromisso } from "@/lib/compromissos";
@@ -38,7 +38,7 @@ export type Linha = {
   status: string;
   motivo: string | null;
   chegou_em?: string | null;
-  eventos: { titulo: string; inicio: string; cor?: string | null };
+  eventos: { id?: string; titulo: string; inicio: string; cor?: string | null };
   funcoes: { nome: string } | null;
   ministerios: { nome: string } | null;
 };
@@ -49,6 +49,8 @@ export function TelaInicio({
   coordenador,
   repertorio,
   metricas,
+  producao = false,
+  programacoes = [],
   parabens = null,
   timeDeHoje = [],
   admin = false,
@@ -72,6 +74,8 @@ export function TelaInicio({
   coordenador: boolean;
   repertorio: boolean;
   metricas: boolean;
+  producao?: boolean;
+  programacoes?: { eventoId: string; titulo: string; inicio: string }[];
   timeDeHoje?: GrupoTime[];
   parabens?: { nome: string; dia: string; foto: string | null; igreja: string } | null;
   admin?: boolean;
@@ -323,6 +327,18 @@ export function TelaInicio({
         </Link>
       )}
 
+      {programacoes.map((p) => (
+        <Link key={p.eventoId} href={`/programacao/${p.eventoId}`} className="rounded-xl border border-amber-400/60 bg-neutral-950 px-4 py-3 text-sm text-white">
+          📋 Saiu a programação de <strong>{p.titulo}</strong> ({fmtDataHora.format(new Date(p.inicio))}). <span className="text-amber-300 underline">Ver ordem e horários</span>
+        </Link>
+      ))}
+
+      {producao && (
+        <Link href="/programacao" className="rounded-xl bg-neutral-950 px-4 py-3 text-sm text-white ring-1 ring-amber-500/40">
+          🎬 Produção: <strong className="text-amber-300">montar a programação do culto</strong>
+        </Link>
+      )}
+
       {metricas && (
         <Link href="/metricas" className="rounded-xl bg-blue-50 px-4 py-3 text-sm dark:bg-blue-950/30">
           📊 Público, voluntários, online e decisões. <strong>Ver métricas dos cultos</strong>
@@ -386,6 +402,7 @@ export function TelaInicio({
 
       <footer className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-neutral-200 pt-4 text-xs text-neutral-400 dark:border-neutral-800">
         <Link href="/ocorrencias" className="inline-flex items-center gap-1 underline"><IconeOcorrencias />Ocorrências</Link>
+        <Link href="/programacao" className="inline-flex items-center gap-1 underline"><IconeProgramacao />Programação</Link>
         <Link href="/sugestoes" className="inline-flex items-center gap-1 underline"><IconeSugestoes />Sugestões ao time</Link>
         <Link href="/pop" className="inline-flex items-center gap-1 underline"><IconePop />POP do time</Link>
         <Link href="/mensagens" className="inline-flex items-center gap-1 underline"><IconeErroOuIdeia />Erro ou ideia do app</Link>

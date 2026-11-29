@@ -110,6 +110,20 @@ export function IconeOcorrencias() {
   );
 }
 
+/** Lista com horários (programação do culto). */
+export function IconeProgramacao() {
+  return (
+    <IconePequeno>
+      <path d="M8 6h13" />
+      <path d="M8 12h13" />
+      <path d="M8 18h13" />
+      <circle cx="3.5" cy="6" r="1" />
+      <circle cx="3.5" cy="12" r="1" />
+      <circle cx="3.5" cy="18" r="1" />
+    </IconePequeno>
+  );
+}
+
 export function IconeSugestoes() {
   return (
     <IconePequeno>

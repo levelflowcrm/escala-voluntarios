@@ -11,11 +11,13 @@ export default async function Permissoes() {
   if (!admin) redirect("/");
   const { data: master } = await supabase.rpc("sou_admin_master");
 
-  const [{ data: pessoas }, { data: ministerios }, { data: membros }] = await Promise.all([
+  const [{ data: pessoas }, { data: ministerios }, { data: membros }, { data: producao }] = await Promise.all([
     supabase.rpc("equipe_permissoes"),
     supabase.from("ministerios").select("id, nome").order("nome"),
     supabase.from("membros_ministerio").select("pessoa_id, ministerio_id, papel"),
+    supabase.from("equipe_producao").select("pessoa_id"),
   ]);
+  const naProducao = new Set((producao ?? []).map((x) => x.pessoa_id as string));
   // Em quais times cada pessoa está (como voluntário ou facilitador)
   const times: Record<string, { ministerioId: string; papel: string }[]> = {};
   for (const m of (membros ?? []) as { pessoa_id: string; ministerio_id: string; papel: string }[]) {
@@ -31,7 +33,7 @@ export default async function Permissoes() {
         {!master && " Só o administrador master promove outros administradores."}
       </p>
       <TelaPermissoes
-        pessoas={((pessoas ?? []) as PessoaPerm[]).map((p) => ({ ...p, times: times[p.pessoa_id] ?? [] }))}
+        pessoas={((pessoas ?? []) as PessoaPerm[]).map((p) => ({ ...p, times: times[p.pessoa_id] ?? [], producao: naProducao.has(p.pessoa_id) }))}
         ministerios={(ministerios ?? []) as { id: string; nome: string }[]}
         souMaster={!!master}
         euId={eu as string}

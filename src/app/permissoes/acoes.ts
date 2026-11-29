@@ -17,6 +17,10 @@ export async function definirAdmin(pessoa: string, admin: boolean): Promise<R> {
   return chamar("definir_admin", { p_pessoa: pessoa, p_admin: admin });
 }
 
+export async function definirProducao(pessoa: string, ativo: boolean): Promise<R> {
+  return chamar("definir_producao", { p_pessoa: pessoa, p_ativo: ativo });
+}
+
 export async function definirCoordenador(pessoa: string, ministerio: string, coordenador: boolean): Promise<R> {
   return chamar("definir_coordenador", { p_pessoa: pessoa, p_ministerio: ministerio, p_coordenador: coordenador });
 }
