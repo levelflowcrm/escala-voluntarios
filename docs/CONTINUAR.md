@@ -20,33 +20,27 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 
 - Novas migrações são aplicadas **colando no SQL Editor do Supabase antes do merge** que as usa
   (https://supabase.com/dashboard/project/oceyznlmglxhzzcenzjt/sql/new).
-- O token da API de gerenciamento do Supabase foi **revogado** (29/11): a sessão do Claude **não lê
-  nem escreve** no banco de produção. Para conferir algo em produção, rodar a consulta no SQL Editor.
+- Em 29/11 o master gerou um token novo da API do Supabase (salvo no ambiente "escala-voluntarios"
+  do Claude, nunca no chat); com ele a sessão lê e **escreve** no banco (`scripts/aplicar_supabase.sh`).
+  Se o token for revogado, voltar a colar os SQLs no SQL Editor.
 - Testes do banco: `npm run test:banco` (Postgres temporário; para no primeiro erro).
 
-## Situação em 29/11
+## Situação em 29/11 (fim do dia)
 
-### Já no ar (merge feito)
-- #87 Ocorrências, #88 Compromissos do time, #89 WhatsApp a cada 10 min (prioridade, validade, silêncio 22h–7h, teto diário).
-- #106 Correção: mesma pessoa em dois ministérios no mesmo evento (o código está no ar; a proteção só vale depois do SQL 60, abaixo).
-- #108 Correção do push no celular (estava quebrado desde o #92, sem aparecer erro).
+### Tudo no ar
+- #87 Ocorrências, #88 Compromissos do time, #89 WhatsApp a cada 10 min (agendador `whatsapp-envio` e `cron_secret` conferidos em produção).
+- #106 Mesma pessoa em dois ministérios no mesmo evento: corrigido (SQL 60 aplicado).
+- #107 Métricas só nos cultos oficiais (SQL 61 aplicado; 3 cultos fixos reconhecidos: Quarta, Domingo Manhã e Domingo Noite).
+- #108 Push no celular corrigido.
+- #109 Programação do culto (SQL 62 aplicado).
 
-### Esperando SQL no Supabase (rodar nesta ordem, depois avisar para o merge)
-1. `20261129000060_escala_duplicada_entre_ministerios.sql` (#106, já no ar): ativa a proteção.
-2. `20261129000061_metricas_so_cultos_oficiais.sql` → depois merge do **#107** (métricas só nos cultos oficiais).
-3. `20261129000062_programacao_do_culto.sql` → depois merge do **#109** (programação do culto). Conferir em seguida:
-   `select p.nome, p.email from equipe_producao e join pessoas p on p.id = e.pessoa_id;`
-   (devem aparecer Vanderson, William e o master; se faltar alguém, ligar a chave em Permissões).
+### Produção (permissão para montar a programação)
+- **William Oliveira**, **Venderson Nunes** e **Luciano Oliveira (admin master)**. William e Venderson são facilitadores do ministério "Produção" (não são administradores).
+- **Venderson Nunes**: cadastrado em 29/11 **sem e-mail e sem celular**. Falta o e-mail (conta Google) para ele conseguir entrar; o celular (11) 91330-3537 deve entrar **junto com o e-mail**, porque salvar o celular dispara a boas-vindas por WhatsApp pedindo para entrar com o e-mail cadastrado.
 
-Atenção: merge do #107 ou do #109 **antes** do SQL quebra a tela de métricas (ninguém mais
-"precisa de contagem") ou a tela de programação.
-
-### A confirmar com o master
-- Se o WhatsApp a cada 10 min (#89) foi ativado: migração 49 rodada, segredo `cron_secret` no cofre
-  do Supabase e o mesmo valor em `CRON_SECRET` na Vercel. Conferir com
-  `select jobname, active from cron.job;` e `select status_code from net._http_response order by created desc limit 5;` (esperado 200).
-- Se já existe alguém escalado em dois ministérios no mesmo culto (consulta no #106).
-- Teste real do push no celular depois do #108 (ativar avisos e abrir uma vaga).
+### A confirmar
+- Teste real do push no celular (ativar avisos e abrir uma vaga).
+- Se já existia alguém escalado em dois ministérios no mesmo culto antes do SQL 60 (consulta no #106).
 
 ## Funcionalidades (resumo; regras completas em `docs/REGRAS.md`)
 
@@ -54,7 +48,7 @@ Atenção: merge do #107 ou do #109 **antes** do SQL quebra a tela de métricas 
 - **Ocorrências** (`/ocorrencias`): qualquer voluntário registra (8 tipos amplos, gravidade); o facilitador do ministério recebe por WhatsApp/push e responde; relato não é editado nem apagado.
 - **Compromissos do time** (`/compromissos`): facilitador marca reunião on-line/presencial, ensaio, confraternização ou treinamento só para o próprio ministério; fora do calendário oficial; aparecem em **amarelo suave** (faixa amarela à esquerda).
 - **Métricas** (`/metricas`): após o #107, só nos **cultos oficiais** = eventos de cultos fixos (quarta, domingo manhã e noite).
-- **Programação do culto** (`/programacao`, após o #109): só quem tem a permissão **Produção** monta e publica (Vanderson, William e o master; o master liga/desliga em Permissões). Momentos com emoji (16 opções), nome, responsável e duração (botões − e + de 1 em 1); horários calculados a partir do início do evento. Publicar avisa os escalados do evento por WhatsApp e push. Visual no estilo da arte da Produção (fundo escuro e dourado); emojis em círculo **só com borda dourada** (decisão do master: mais sutil).
+- **Programação do culto** (`/programacao`, após o #109): só quem tem a permissão **Produção** monta e publica (William, Venderson e o master; o master liga/desliga em Permissões). Momentos com emoji (16 opções), nome, responsável e duração (botões − e + de 1 em 1); horários calculados a partir do início do evento. Publicar avisa os escalados do evento por WhatsApp e push. Visual no estilo da arte da Produção (fundo escuro e dourado); emojis em círculo **só com borda dourada** (decisão do master: mais sutil).
 - Repertório do Louvor, biblioteca de músicas, relatório do culto em PDF, pontuação e animações, aniversários, POP do time, sugestões, termômetro, comunicados.
 
 ## Decisões tomadas
@@ -74,7 +68,7 @@ Atenção: merge do #107 ou do #109 **antes** do SQL quebra a tela de métricas 
 
 ## Pendências
 
-- Rodar os SQLs 60, 61 e 62 e fazer o merge do #107 e do #109 (ver acima).
+- E-mail e celular do Venderson Nunes (ver acima).
 - Revogar tokens de teste do Supabase que tenham sobrado (https://supabase.com/dashboard/account/tokens).
 - Avisos de lint antigos em `public/sw.js` (variável `e` não usada); inofensivos.
 - Cadastro de funções e facilitadores de ministérios que ainda não têm.
