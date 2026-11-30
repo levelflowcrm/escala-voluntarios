@@ -68,11 +68,11 @@ export function TelaPerfil({
 
       <Link
         href="/disponibilidade"
-        className="flex items-center gap-3 rounded-xl border border-neutral-300 px-4 py-3 font-medium dark:border-neutral-700"
+        className="flex items-center gap-3 rounded-xl border border-yellow-300 bg-yellow-100 px-4 py-3 font-medium text-yellow-950"
       >
         <IconeDisponibilidade />
         <span className="flex-1">Minha disponibilidade</span>
-        <span aria-hidden className="text-neutral-400">›</span>
+        <span aria-hidden className="text-yellow-800">›</span>
       </Link>
 
       <Aparencia />
