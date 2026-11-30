@@ -47,7 +47,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - Escala: montar, sugerir, publicar, confirmar / não posso, trocas, vagas abertas, disponibilidade, Cheguei.
 - **Ocorrências** (`/ocorrencias`): qualquer voluntário registra (8 tipos amplos, gravidade); o facilitador do ministério recebe por WhatsApp/push e responde; relato não é editado nem apagado.
 - **Compromissos do time** (`/compromissos`): facilitador marca reunião on-line/presencial, ensaio, confraternização ou treinamento só para o próprio ministério; fora do calendário oficial; aparecem em **amarelo suave** (faixa amarela à esquerda).
-- **Métricas** (`/metricas`): após o #107, só nos **cultos oficiais** = eventos de cultos fixos (quarta, domingo manhã e noite).
+- **Métricas**: **retiradas do app em 30/11** (não serão usadas por enquanto). Código no branch `arquivo/metricas`, banco intacto; ver `docs/ARQUIVO-METRICAS.md` para trazer de volta.
 - **Programação do culto** (`/programacao`, após o #109): só quem tem a permissão **Produção** monta e publica (William, Venderson e o master; o master liga/desliga em Permissões). Momentos com emoji (16 opções), nome, responsável e duração (botões − e + de 1 em 1); horários calculados a partir do início do evento. Publicar avisa os escalados do evento por WhatsApp e push. Visual no estilo da arte da Produção (fundo escuro e dourado); emojis em círculo **só com borda dourada** (decisão do master: mais sutil).
 - Repertório do Louvor, biblioteca de músicas, relatório do culto em PDF, pontuação e animações, aniversários, POP do time, sugestões, termômetro, comunicados.
 

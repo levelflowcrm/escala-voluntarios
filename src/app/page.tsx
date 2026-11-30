@@ -173,7 +173,6 @@ export default async function Inicio() {
   const { data: timeLinhas } = await supabase.rpc("time_de_hoje");
   const timeDeHoje = agruparTime((timeLinhas ?? []) as LinhaTime[]);
   const { data: verRepertorio } = await supabase.rpc("pode_ver_repertorio");
-  const { data: verMetricas } = await supabase.rpc("pode_ver_metricas");
   // Programação do culto: a Produção monta; o voluntário vê a publicada dos cultos em que está escalado (próximos 7 dias)
   const { data: producao } = await supabase.rpc("sou_producao");
   const seteDias = Date.now() + 7 * 86_400_000;
@@ -207,7 +206,6 @@ export default async function Inicio() {
       coordenador={!!coordenador}
       timeDeHoje={timeDeHoje}
       repertorio={!!verRepertorio}
-      metricas={!!verMetricas}
       producao={!!producao}
       programacoes={programacoes}
       parabens={aniversarioHoje ? { nome: (pessoa?.nome ?? "").split(" ")[0], dia: hojeSp, foto: fotoLinha?.foto ?? null, igreja: nomeIgreja.replace(/^Igreja\s+/, "") } : null}

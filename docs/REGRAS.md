@@ -242,6 +242,8 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 
 ## Métricas só nos cultos oficiais (29/11)
 
+> **Fora do app desde 30/11/2026** (não serão usadas por enquanto). Código guardado no branch `arquivo/metricas`; banco intacto. Ver `docs/ARQUIVO-METRICAS.md`.
+
 - As métricas (contagem de público, online, voluntários, estacionamento etc.) são feitas **só nos cultos oficiais**: os eventos gerados dos **cultos fixos** (hoje quarta, domingo de manhã e domingo à noite).
 - Conferências, reuniões, ensaios e demais eventos **não pedem contagem**: não aparecem no painel, não contam como "sem contagem", não entram nas médias nem no relatório em PDF.
 - O filtro do painel lista só os cultos fixos. Se o master mudar os cultos fixos, as métricas acompanham.
