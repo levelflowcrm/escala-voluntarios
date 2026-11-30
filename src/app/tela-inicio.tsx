@@ -163,6 +163,31 @@ export function TelaInicio({
         </div>
       </header>
 
+      {/* Logo abaixo do cumprimento: nível atual (ícone, nome e pontos) e quantas vezes serviu no mês */}
+      {(pontuacao || servidasNoMes > 0) && (
+        <div className="-mt-3 flex flex-col gap-1.5">
+          {pontuacao && (
+            <Link
+              href="/pontuacao"
+              aria-label={`Sua pontuação: ${dadosDoNivel(pontuacao.nivel).rotulo}, ${pontuacao.pontos} pontos. Ver detalhes`}
+              className="flex items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 dark:border-violet-900 dark:bg-violet-950/40"
+            >
+              <span className="text-2xl leading-none" aria-hidden>{dadosDoNivel(pontuacao.nivel).emoji}</span>
+              <span className="flex-1">
+                <strong className="font-semibold">{dadosDoNivel(pontuacao.nivel).rotulo}</strong>
+                <span className="text-neutral-600 dark:text-neutral-300"> · {pontuacao.pontos} {pontuacao.pontos === 1 ? "ponto" : "pontos"}</span>
+              </span>
+              <span aria-hidden className="text-lg text-violet-700 dark:text-violet-300">›</span>
+            </Link>
+          )}
+          {servidasNoMes > 0 && (
+            <p className="px-1 text-sm text-emerald-700 dark:text-emerald-400">
+              🙌 Você serviu <strong>{servidasNoMes}</strong> {servidasNoMes === 1 ? "vez" : "vezes"} neste mês. Obrigado!
+            </p>
+          )}
+        </div>
+      )}
+
       {mensagensNovas > 0 && (
         <Link href="/mensagens" className="rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           📬 {mensagensNovas === 1 ? "1 mensagem nova" : `${mensagensNovas} mensagens novas`} de erros e sugestões do app
@@ -304,19 +329,6 @@ export function TelaInicio({
             </Link>
           )}
         </section>
-      )}
-
-      {pontuacao && (
-        <Link href="/pontuacao" className="flex items-center justify-between rounded-xl bg-violet-50 px-4 py-3 text-sm dark:bg-violet-950/40">
-          <span>{dadosDoNivel(pontuacao.nivel).emoji} Sua pontuação: <strong>{pontuacao.pontos} pontos</strong> · {dadosDoNivel(pontuacao.nivel).rotulo}</span>
-          <span className="text-violet-700 underline dark:text-violet-300">Ver</span>
-        </Link>
-      )}
-
-      {servidasNoMes > 0 && (
-        <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-          🙌 Você serviu <strong>{servidasNoMes}</strong> {servidasNoMes === 1 ? "vez" : "vezes"} neste mês. Obrigado!
-        </p>
       )}
 
       {repertorio && (
