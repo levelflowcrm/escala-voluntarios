@@ -254,3 +254,10 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Rascunho: só a Produção vê. Publicada: todos da igreja veem em /programacao.
 - Ao publicar, os voluntários escalados no evento (todos os ministérios) recebem WhatsApp e push; quem publicou não. Numa alteração depois de publicada, a Produção escolhe se avisa de novo.
 - Programação nova começa da última publicada do mesmo culto fixo; se não houver, do modelo (abertura e louvor, oração da fé, Nasci News, convidados de primeira vez, dízimos e ofertas, palavra oficial).
+
+## Agenda dos próximos 3 meses (30/11)
+
+- A Agenda da igreja é dividida por mês: o mês atual e os **3 seguintes**, cada um com o botão "+ Adicionar evento em [mês]" para o master (continua havendo o "+ Novo evento" para qualquer data).
+- Os **cultos fixos** (hoje: quarta 19h30, domingo 9h e domingo 18h30, conforme a tela Cultos fixos) ficam **sempre criados** de hoje até o fim do 3º mês seguinte, com as datas certas. A criação roda ao abrir a Agenda e na rotina diária das 7h30; não duplica e nunca cria em dia que já passou.
+- Na Agenda, os cultos fixos aparecem em lista compacta por mês (dia, horário e nome); os demais eventos em cartões.
+- **Cancelar/apagar um culto fixo** (pela Agenda ou pelo Montar escala) registra uma pausa naquele dia, e ele não volta sozinho. Para desfazer, o master remove a pausa em Cultos fixos.
