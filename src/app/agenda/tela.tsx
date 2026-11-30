@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { fmtDataHora } from "@/lib/datas";
+import { fmtDataHora, fmtMes, primeiraMaiuscula } from "@/lib/datas";
+import { agruparPorMes, diaInicialDoMes } from "@/lib/agenda-meses";
 import { emOrdemAlfabetica, type TipoEvento } from "@/lib/tipos-evento";
 import { CORES, corDoEvento } from "@/lib/cores-evento";
 import { BotaoAgenda } from "../botao-agenda";
@@ -22,6 +23,7 @@ export type EventoAgenda = {
   cor: string | null;
   serie_id: string | null;
   convocacao_geral: boolean;
+  fixo?: boolean; // culto fixo (quarta, domingo manhã/noite): criado automaticamente
 };
 
 const campo = "h-11 w-full rounded-lg border border-neutral-300 bg-transparent px-3 dark:border-neutral-700";
@@ -150,84 +152,182 @@ function Formulario({
   );
 }
 
-export function TelaAgenda({ eventos, tipos, admin }: { eventos: EventoAgenda[]; tipos: TipoEvento[]; admin: boolean }) {
+const nomeMes = (mes: string) => primeiraMaiuscula(fmtMes.format(new Date(`${mes}-15T12:00:00-03:00`)));
+const mesCurto = (mes: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, month: "long" }).format(new Date(`${mes}-15T12:00:00-03:00`));
+const diaCurto = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, weekday: "short", day: "2-digit", month: "2-digit" });
+
+export function TelaAgenda({
+  eventos,
+  tipos,
+  admin,
+  meses,
+  hoje,
+}: {
+  eventos: EventoAgenda[];
+  tipos: TipoEvento[];
+  admin: boolean;
+  meses: string[];
+  hoje: string;
+}) {
   const tipoPadrao = (tipos.find((t) => t.ativo && t.nome === "Conferência") ?? tipos.find((t) => t.ativo))?.id ?? "";
-  const [criando, setCriando] = useState(false);
+  // "livre" = botão geral (qualquer data); "AAAA-MM" = adicionar num mês da agenda
+  const [criando, setCriando] = useState<string | null>(null);
   const [editando, setEditando] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
+  const { porMes, depois } = agruparPorMes(eventos, meses);
+
+  const apagar = (e: EventoAgenda) => {
+    if (e.fixo) {
+      if (confirm(`Cancelar o culto “${e.titulo}” deste dia? Ele não volta sozinho; para desfazer, remova a pausa em Cultos fixos.`))
+        iniciar(async () => setErro((await apagarEventoAgenda(e.id, "este")).erro));
+      return;
+    }
+    const todos = !!e.serie_id && confirm(`“${e.titulo}” se repete. OK = apagar este e os próximos da série. Cancelar = escolher só este.`);
+    const alcance: Alcance = todos ? "proximos" : "este";
+    if (todos || confirm(`Apagar só este evento (“${e.titulo}”)? Isso não pode ser desfeito.`))
+      iniciar(async () => setErro((await apagarEventoAgenda(e.id, alcance)).erro));
+  };
+
+  const formularioEdicao = (e: EventoAgenda) => (
+    <Formulario
+      key={e.id}
+      tipos={!e.tipo_id || tipos.some((x) => x.id === e.tipo_id) ? tipos : [...tipos, { id: e.tipo_id, nome: e.tipo_nome ?? "", cor: e.tipo_cor, ativo: true }]}
+      inicial={doEvento(e)}
+      rotulo="Salvar"
+      emSerie={!!e.serie_id}
+      aoEnviar={(d, alcance) => editarEventoAgenda(e.id, d, alcance)}
+      aoFechar={() => setEditando(null)}
+    />
+  );
+
+  // Culto fixo: uma linha só, para a agenda não ficar poluída
+  const linhaFixo = (e: EventoAgenda) =>
+    editando === e.id ? (
+      formularioEdicao(e)
+    ) : (
+      <div key={e.id} className="flex items-center gap-3 rounded-lg border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800">
+        <div className="min-w-0 flex-1">
+          <p className="font-medium capitalize">
+            {diaCurto.format(new Date(e.inicio)).replace(".", "")} · {horaFmt.format(new Date(e.inicio))}
+          </p>
+          <p className="truncate text-xs text-neutral-500">{e.titulo}</p>
+        </div>
+        {admin && (
+          <span className="flex shrink-0 gap-2 text-xs">
+            <button onClick={() => setEditando(e.id)} className="text-neutral-500 underline">Editar</button>
+            <button disabled={ocupado} onClick={() => apagar(e)} className="text-red-600 underline">Cancelar</button>
+          </span>
+        )}
+      </div>
+    );
+
+  const cartao = (e: EventoAgenda) =>
+    editando === e.id ? (
+      formularioEdicao(e)
+    ) : (
+      <article
+        key={e.id}
+        className={`flex flex-col gap-1 rounded-xl border p-4 ${(() => {
+          const c = corDoEvento(e.tipo_cor, e.cor);
+          return c ? CORES[c].card : "border-neutral-300 dark:border-neutral-700";
+        })()}`}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <p className="font-medium capitalize">{fmtDataHora.format(new Date(e.inicio))}</p>
+          {e.tipo_nome && e.tipo_nome !== e.titulo && (
+            <span className="rounded-full bg-white/70 px-2 py-0.5 text-xs font-medium text-neutral-700 dark:bg-black/30 dark:text-neutral-200">
+              {e.tipo_nome}
+            </span>
+          )}
+        </div>
+        <p className="font-medium">{e.titulo}</p>
+        {e.fim && <p className="text-sm text-neutral-500">Até <span className="capitalize">{fmtDataHora.format(new Date(e.fim))}</span></p>}
+        {e.local && <p className="text-sm text-neutral-500">📍 {e.local}</p>}
+        {e.observacao && <p className="text-sm text-neutral-600 dark:text-neutral-300">{e.observacao}</p>}
+        <div className="mt-1 flex flex-wrap gap-3 text-sm">
+          <BotaoAgenda
+            titulo={e.titulo}
+            inicio={e.inicio}
+            duracaoMin={e.fim ? Math.round((new Date(e.fim).getTime() - new Date(e.inicio).getTime()) / 60_000) : undefined}
+            descricao={e.observacao ?? undefined}
+            local={e.local ?? undefined}
+          />
+          {admin && (
+            <>
+              <button onClick={() => setEditando(e.id)} className="text-neutral-500 underline">Editar</button>
+              <button disabled={ocupado} onClick={() => apagar(e)} className="text-red-600 underline">Apagar</button>
+            </>
+          )}
+        </div>
+      </article>
+    );
+
+  const formularioNovo = (dia: string) => (
+    <Formulario
+      tipos={tipos}
+      inicial={{ ...vazio(tipoPadrao), dia }}
+      rotulo="Criar evento"
+      permiteRepetir
+      aoEnviar={(d) => criarEventoAgenda(d)}
+      aoFechar={() => setCriando(null)}
+    />
+  );
 
   return (
     <>
-      {admin && !criando && (
-        <button onClick={() => setCriando(true)} className="h-12 rounded-xl bg-violet-600 font-medium text-white">
+      {admin && criando !== "livre" && (
+        <button onClick={() => setCriando("livre")} className="h-12 rounded-xl bg-violet-600 font-medium text-white">
           + Novo evento
         </button>
       )}
-      {criando && (
-        <Formulario tipos={tipos} inicial={vazio(tipoPadrao)} rotulo="Criar evento" permiteRepetir aoEnviar={(d) => criarEventoAgenda(d)} aoFechar={() => setCriando(false)} />
-      )}
+      {criando === "livre" && formularioNovo("")}
       {erro && <p className="text-sm text-red-600">{erro}</p>}
-      {eventos.length === 0 && <p className="text-neutral-500">Nenhum evento na agenda por enquanto.</p>}
-      {eventos.map((e) =>
-        editando === e.id ? (
-          <Formulario
-            key={e.id}
-            tipos={!e.tipo_id || tipos.some((x) => x.id === e.tipo_id) ? tipos : [...tipos, { id: e.tipo_id, nome: e.tipo_nome ?? "", cor: e.tipo_cor, ativo: true }]}
-            inicial={doEvento(e)}
-            rotulo="Salvar"
-            emSerie={!!e.serie_id}
-            aoEnviar={(d, alcance) => editarEventoAgenda(e.id, d, alcance)}
-            aoFechar={() => setEditando(null)}
-          />
-        ) : (
-          <article
-            key={e.id}
-            className={`flex flex-col gap-1 rounded-xl border p-4 ${(() => {
-              const c = corDoEvento(e.tipo_cor, e.cor);
-              return c ? CORES[c].card : "border-neutral-300 dark:border-neutral-700";
-            })()}`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="font-medium capitalize">{fmtDataHora.format(new Date(e.inicio))}</p>
-              {e.tipo_nome && e.tipo_nome !== e.titulo && (
-                <span className="rounded-full bg-white/70 px-2 py-0.5 text-xs font-medium text-neutral-700 dark:bg-black/30 dark:text-neutral-200">
-                  {e.tipo_nome}
-                </span>
-              )}
+
+      {porMes.map(({ mes, eventos: doMes }) => {
+        const fixos = doMes.filter((e) => e.fixo);
+        const outros = doMes.filter((e) => !e.fixo);
+        return (
+          <section key={mes} className="flex flex-col gap-2">
+            <div className="mt-2 flex items-baseline justify-between gap-2 border-b border-neutral-200 pb-1 dark:border-neutral-800">
+              <h2 className="text-lg font-semibold">{nomeMes(mes)}</h2>
+              <span className="text-xs text-neutral-500">
+                {outros.length} {outros.length === 1 ? "evento" : "eventos"} · {fixos.length} {fixos.length === 1 ? "culto fixo" : "cultos fixos"}
+              </span>
             </div>
-            <p className="font-medium">{e.titulo}</p>
-            {e.fim && <p className="text-sm text-neutral-500">Até <span className="capitalize">{fmtDataHora.format(new Date(e.fim))}</span></p>}
-            {e.local && <p className="text-sm text-neutral-500">📍 {e.local}</p>}
-            {e.observacao && <p className="text-sm text-neutral-600 dark:text-neutral-300">{e.observacao}</p>}
-            <div className="mt-1 flex flex-wrap gap-3 text-sm">
-              <BotaoAgenda
-                titulo={e.titulo}
-                inicio={e.inicio}
-                duracaoMin={e.fim ? Math.round((new Date(e.fim).getTime() - new Date(e.inicio).getTime()) / 60_000) : undefined}
-                descricao={e.observacao ?? undefined}
-                local={e.local ?? undefined}
-              />
-              {admin && (
-                <>
-                  <button onClick={() => setEditando(e.id)} className="text-neutral-500 underline">Editar</button>
-                  <button
-                    disabled={ocupado}
-                    onClick={() => {
-                      const todos = !!e.serie_id && confirm(`“${e.titulo}” se repete. OK = apagar este e os próximos da série. Cancelar = escolher só este.`);
-                      const alcance: Alcance = todos ? "proximos" : "este";
-                      if (todos || confirm(`Apagar só este evento (“${e.titulo}”)? Isso não pode ser desfeito.`))
-                        iniciar(async () => setErro((await apagarEventoAgenda(e.id, alcance)).erro));
-                    }}
-                    className="text-red-600 underline"
-                  >
-                    Apagar
-                  </button>
-                </>
-              )}
-            </div>
-          </article>
-        ),
+
+            {outros.length === 0 && <p className="text-sm text-neutral-500">Nenhum evento especial marcado ainda.</p>}
+            {outros.map(cartao)}
+
+            {admin &&
+              (criando === mes ? (
+                formularioNovo(diaInicialDoMes(mes, hoje))
+              ) : (
+                <button
+                  onClick={() => setCriando(mes)}
+                  className="h-11 rounded-xl border border-dashed border-violet-400 text-sm font-medium text-violet-700 dark:border-violet-700 dark:text-violet-300"
+                >
+                  + Adicionar evento em {mesCurto(mes)}
+                </button>
+              ))}
+
+            {fixos.length > 0 && (
+              <details open className="rounded-xl border border-neutral-200 p-2 dark:border-neutral-800">
+                <summary className="cursor-pointer px-1 py-1 text-sm font-medium">
+                  ⛪ Cultos fixos de {mesCurto(mes)} ({fixos.length})
+                </summary>
+                <div className="mt-2 flex flex-col gap-1.5">{fixos.map(linhaFixo)}</div>
+              </details>
+            )}
+          </section>
+        );
+      })}
+
+      {depois.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="mt-2 border-b border-neutral-200 pb-1 text-lg font-semibold dark:border-neutral-800">Mais adiante</h2>
+          {depois.map((e) => (e.fixo ? linhaFixo(e) : cartao(e)))}
+        </section>
       )}
     </>
   );
