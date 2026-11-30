@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { ministeriosQueCoordeno } from "@/lib/ministerios";
-import { cultoSugerido, ordenarOcorrencias, type CultoOpcao, type Gravidade, type StatusOcorrencia, type TipoOcorrencia } from "@/lib/ocorrencias";
+import { cultoSugerido, ordenarOcorrencias, TUDO_EM_ORDEM, type CultoOpcao, type Gravidade, type StatusOcorrencia, type TipoRegistro } from "@/lib/ocorrencias";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { TelaOcorrencias, type Ocorrencia } from "./tela";
 
@@ -26,7 +26,7 @@ export default async function Ocorrencias() {
     supabase
       .from("ocorrencias")
       .select(
-        "id, tipo, gravidade, texto, status, resposta, criado_em, tratado_em, autor_id, ministerio_id, ministerios!inner(nome), eventos(titulo, inicio), autor:pessoas!ocorrencias_autor_id_fkey(nome), tratador:pessoas!ocorrencias_tratado_por_fkey(nome)",
+        "id, tipo, gravidade, texto, status, resposta, criado_em, tratado_em, autor_id, ministerio_id, evento_id, ministerios!inner(nome), eventos(titulo, inicio), autor:pessoas!ocorrencias_autor_id_fkey(nome), tratador:pessoas!ocorrencias_tratado_por_fkey(nome)",
       )
       .order("criado_em", { ascending: false })
       .limit(100),
@@ -47,7 +47,9 @@ export default async function Ocorrencias() {
     const ev = o.eventos as unknown as { titulo: string; inicio: string } | null;
     return {
       id: o.id,
-      tipo: o.tipo as TipoOcorrencia,
+      tipo: o.tipo as TipoRegistro,
+      eventoId: (o.evento_id as string | null) ?? null,
+      ministerioId: o.ministerio_id as string,
       gravidade: o.gravidade as Gravidade,
       texto: o.texto,
       status: o.status as StatusOcorrencia,
@@ -68,6 +70,7 @@ export default async function Ocorrencias() {
       cultos={cultos}
       sugerido={cultoSugerido(cultos)?.eventoId ?? null}
       recebidas={ordenarOcorrencias(todas.filter((o) => o.recebida))}
+      confirmados={todas.filter((o) => !o.recebida && o.tipo === TUDO_EM_ORDEM && o.eventoId).map((o) => `${o.eventoId}|${o.ministerioId}`)}
       minhas={todas.filter((o) => !o.recebida)}
     />
   );

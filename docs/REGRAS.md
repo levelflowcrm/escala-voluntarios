@@ -261,3 +261,9 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Os **cultos fixos** (hoje: quarta 19h30, domingo 9h e domingo 18h30, conforme a tela Cultos fixos) ficam **sempre criados** de hoje até o fim do 3º mês seguinte, com as datas certas. A criação roda ao abrir a Agenda e na rotina diária das 7h30; não duplica e nunca cria em dia que já passou.
 - Na Agenda, os cultos fixos aparecem em lista compacta por mês (dia, horário e nome); os demais eventos em cartões.
 - **Cancelar/apagar um culto fixo** (pela Agenda ou pelo Montar escala) registra uma pausa naquele dia, e ele não volta sozinho. Para desfazer, o master remove a pausa em Cultos fixos.
+
+## Ocorrências: "Tudo em ordem" (30/11)
+
+- Com o culto escolhido, o voluntário pode tocar em **"✅ Tudo em ordem neste culto"** quando não houve nada fora do normal. É um registro de um toque: já nasce resolvido, como "só para registro", e **não manda WhatsApp nem push** ao facilitador.
+- Uma confirmação por voluntário, ministério e culto. Depois de confirmar, o formulário mostra "Você já confirmou que estava tudo em ordem neste culto"; ocorrências de verdade continuam podendo ser registradas.
+- O facilitador vê, em "✅ Tudo em ordem (confirmado pelo time)", os últimos cultos com os nomes de quem confirmou, separado das ocorrências a tratar.

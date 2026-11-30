@@ -188,3 +188,51 @@ begin
   delete from membros_ministerio where pessoa_id = fac_pj and ministerio_id = pj and papel = 'coordenador';
   raise notice 'Ocorrências: cada ministério avisa o próprio facilitador OK';
 end $$;
+
+-- "Tudo em ordem": voluntário confirma uma vez por culto, já resolvida, sem aviso ao facilitador
+do $$
+declare tm uuid; ig uuid; ev uuid; vol uuid; u uuid := gen_random_uuid(); n int;
+begin
+  select id, igreja_id into tm, ig from ministerios where nome = 'Transmissão';
+  select id into vol from pessoas where nome = 'Diogo';
+  insert into membros_ministerio (pessoa_id, ministerio_id, papel) values (vol, tm, 'voluntario')
+    on conflict (pessoa_id, ministerio_id) do update set papel = 'voluntario';
+  insert into eventos (igreja_id, titulo, inicio) values (ig, 'Culto tudo em ordem', now() - interval '1 hour') returning id into ev;
+  update pessoas set auth_user_id = u, celular = '(11) 95402-5002' where id = vol;
+  delete from fila_whatsapp;
+  perform set_config('request.jwt.claim.sub', u::text, true);
+  set local role authenticated;
+  insert into ocorrencias (ministerio_id, evento_id, autor_id, tipo, gravidade, status, texto)
+  values (tm, ev, vol, 'tudo_em_ordem', 'informativa', 'resolvida', 'Tudo em ordem neste culto.');
+  -- não confirma duas vezes no mesmo culto
+  begin
+    insert into ocorrencias (ministerio_id, evento_id, autor_id, tipo, gravidade, status, texto)
+    values (tm, ev, vol, 'tudo_em_ordem', 'informativa', 'resolvida', 'De novo');
+    raise exception 'FALHOU: confirmou tudo em ordem duas vezes no mesmo culto';
+  exception when unique_violation then null; end;
+  -- ocorrência de verdade não pode nascer resolvida
+  begin
+    insert into ocorrencias (ministerio_id, evento_id, autor_id, tipo, texto, status)
+    values (tm, ev, vol, 'equipamento', 'X', 'resolvida');
+    raise exception 'FALHOU: ocorrência comum nasceu resolvida';
+  exception when insufficient_privilege then null; end;
+  -- "tudo em ordem" precisa de culto
+  begin
+    insert into ocorrencias (ministerio_id, autor_id, tipo, gravidade, status, texto)
+    values (tm, vol, 'tudo_em_ordem', 'informativa', 'resolvida', 'Sem culto');
+    raise exception 'FALHOU: tudo em ordem sem culto';
+  exception when check_violation then null; end;
+  reset role;
+  perform set_config('request.jwt.claim.sub', '', true);
+  select count(*) into n from fila_whatsapp where tipo = 'ocorrencia';
+  if n <> 0 then raise exception 'FALHOU: tudo em ordem avisou o facilitador (%)', n; end if;
+  -- ocorrência comum continua avisando
+  insert into ocorrencias (igreja_id, ministerio_id, evento_id, autor_id, tipo, texto) values (ig, tm, ev, vol, 'equipamento', 'Cabo solto');
+  select count(*) into n from fila_whatsapp where tipo = 'ocorrencia';
+  if n = 0 then raise exception 'FALHOU: ocorrência comum deixou de avisar'; end if;
+  delete from ocorrencias where evento_id = ev;
+  delete from fila_whatsapp where tipo = 'ocorrencia';
+  delete from eventos where id = ev;
+  update pessoas set auth_user_id = null where id = vol;
+  raise notice 'Ocorrências: tudo em ordem OK';
+end $$;
