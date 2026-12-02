@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { fmtDataHora } from "@/lib/datas";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
 import { BotaoAcao } from "./botoes";
 
 type Troca = {
@@ -18,8 +19,8 @@ export default async function Trocas() {
   const supabase = await criarClienteServidor();
   const { data: eu } = await supabase.rpc("minha_pessoa");
   if (!eu) redirect("/sem-cadastro");
-  const { data } = await supabase.rpc("minhas_trocas");
-  const lista = (data ?? []) as Troca[];
+  const [{ data }, antecedencias] = await Promise.all([supabase.rpc("minhas_trocas"), antecedenciasDosTimes(supabase)]);
+  const lista = ((data ?? []) as Troca[]).map((t) => ({ ...t, inicio: inicioDoTime(t.inicio, antecedencias.porNome.get(t.ministerio)) }));
   const recebidas = lista.filter((t) => t.direcao === "recebida");
   const enviadas = lista.filter((t) => t.direcao === "enviada");
 

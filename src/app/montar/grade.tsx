@@ -9,7 +9,10 @@ import { alterarCulto, cancelarCulto, criarAutomatico, definirCorEvento, definir
 export type EventoGrade = {
   id: string;
   titulo: string;
+  /** horário do time (pode ser adiantado, ex.: Projeção) */
   inicio: string;
+  /** horário oficial da agenda da igreja (usado para alterar o evento) */
+  inicioOficial: string;
   cor: string | null;
   passado: boolean;
   reuniao: boolean;
@@ -141,7 +144,7 @@ export function Grade({
                   {master && <button onClick={() => setCorAberta(corAberta === e.id ? null : e.id)} className="underline">🎨 Cor</button>}
                   {master && (
                     <button
-                      onClick={() => setAlterando({ id: e.id, dia: diaNoFuso(new Date(e.inicio)), hora: horaFmt.format(new Date(e.inicio)) })}
+                      onClick={() => setAlterando({ id: e.id, dia: diaNoFuso(new Date(e.inicioOficial)), hora: horaFmt.format(new Date(e.inicioOficial)) })}
                       className="underline"
                     >
                       ✏️ Alterar dia/horário

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { ministeriosQueCoordeno } from "@/lib/ministerios";
+import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
 import { cultoSugerido, ordenarOcorrencias, TUDO_EM_ORDEM, type CultoOpcao, type Gravidade, type StatusOcorrencia, type TipoRegistro } from "@/lib/ocorrencias";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { TelaOcorrencias, type Ocorrencia } from "./tela";
@@ -14,7 +15,7 @@ export default async function Ocorrencias() {
   // Cultos em que servi de 3 dias atrás até as próximas 12h: opções do formulário
   const desde = new Date(Date.now() - 3 * 86_400_000).toISOString();
   const ate = new Date(Date.now() + 12 * 3_600_000).toISOString();
-  const [{ data: membro }, { data: servi }, { data: lista }] = await Promise.all([
+  const [{ data: membro }, { data: servi }, { data: lista }, antecedencias] = await Promise.all([
     supabase.from("membros_ministerio").select("ministerio_id, ministerios!inner(nome)").eq("pessoa_id", eu),
     supabase
       .from("escalas")
@@ -30,7 +31,10 @@ export default async function Ocorrencias() {
       )
       .order("criado_em", { ascending: false })
       .limit(100),
+    antecedenciasDosTimes(supabase),
   ]);
+  // Horário do time: ministérios que chegam antes (ex.: Projeção) veem o horário já adiantado
+  const doTime = (inicio: string, ministerioId: string) => inicioDoTime(inicio, antecedencias.porId.get(ministerioId));
 
   const ministerios = (membro ?? [])
     .map((m) => ({ id: m.ministerio_id as string, nome: (m.ministerios as unknown as { nome: string }).nome }))
@@ -38,7 +42,7 @@ export default async function Ocorrencias() {
   const cultos: CultoOpcao[] = (servi ?? [])
     .map((s) => {
       const ev = s.eventos as unknown as { id: string; titulo: string; inicio: string };
-      return { eventoId: ev.id, ministerioId: s.ministerio_id as string, titulo: ev.titulo, inicio: ev.inicio };
+      return { eventoId: ev.id, ministerioId: s.ministerio_id as string, titulo: ev.titulo, inicio: doTime(ev.inicio, s.ministerio_id as string) };
     })
     .sort((a, b) => b.inicio.localeCompare(a.inicio));
   const coordena = new Set((await ministeriosQueCoordeno(supabase, eu)).map((m) => m.id));
@@ -57,7 +61,7 @@ export default async function Ocorrencias() {
       criadoEm: o.criado_em,
       tratadoEm: o.tratado_em,
       ministerio: (o.ministerios as unknown as { nome: string }).nome,
-      culto: ev ? { titulo: ev.titulo, inicio: ev.inicio } : null,
+      culto: ev ? { titulo: ev.titulo, inicio: doTime(ev.inicio, o.ministerio_id as string) } : null,
       autor: (o.autor as unknown as { nome: string } | null)?.nome ?? "",
       tratador: (o.tratador as unknown as { nome: string } | null)?.nome ?? null,
       recebida: coordena.has(o.ministerio_id) && o.autor_id !== eu,

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { inicioDoTime } from "@/lib/horario-time";
 import { dadosDisponibilidade, type DadosDisponibilidade } from "@/lib/disponibilidade-dados";
 import { validarNovoVoluntario } from "@/lib/voluntario";
 import { despacharFila, normalizarNumero } from "@/lib/whatsapp";
@@ -109,7 +110,7 @@ export async function carregarDisponibilidade(
     dadosDisponibilidade(supabase, pessoaId),
     supabase
       .from("escalas")
-      .select("status, eventos!inner(titulo, inicio), ministerios(nome), funcoes(nome)")
+      .select("status, eventos!inner(titulo, inicio), ministerios(nome, antecedencia_min), funcoes(nome)")
       .eq("pessoa_id", pessoaId)
       .in("status", ["pendente", "confirmado"])
       .gte("eventos.inicio", new Date().toISOString())
@@ -119,10 +120,10 @@ export async function carregarDisponibilidade(
   const proximas = ((esc ?? []) as unknown as {
     status: string;
     eventos: { titulo: string; inicio: string };
-    ministerios: { nome: string } | null;
+    ministerios: { nome: string; antecedencia_min: number | null } | null;
     funcoes: { nome: string } | null;
   }[]).map((e) => ({
-    quando: e.eventos.inicio,
+    quando: inicioDoTime(e.eventos.inicio, e.ministerios?.antecedencia_min),
     evento: e.eventos.titulo,
     ministerio: e.ministerios?.nome ?? "",
     funcao: e.funcoes?.nome ?? null,

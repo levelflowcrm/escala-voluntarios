@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { fmtDataHora } from "@/lib/datas";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
 import { BotaoAssumir } from "./botao";
 
 export default async function Vagas() {
@@ -9,8 +10,8 @@ export default async function Vagas() {
   const { data: eu } = await supabase.rpc("minha_pessoa");
   if (!eu) redirect("/sem-cadastro");
 
-  const { data: vagas } = await supabase.rpc("vagas_abertas");
-  const lista = (vagas ?? []) as {
+  const [{ data: vagas }, antecedencias] = await Promise.all([supabase.rpc("vagas_abertas"), antecedenciasDosTimes(supabase)]);
+  const lista = ((vagas ?? []) as {
     evento_id: string;
     funcao_id: string;
     titulo: string;
@@ -18,7 +19,7 @@ export default async function Vagas() {
     funcao: string;
     ministerio: string;
     recusou: string;
-  }[];
+  }[]).map((v) => ({ ...v, inicio: inicioDoTime(v.inicio, antecedencias.porNome.get(v.ministerio)) }));
   lista.sort((a, b) => a.inicio.localeCompare(b.inicio));
 
   return (
