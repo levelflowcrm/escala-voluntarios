@@ -275,5 +275,6 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Cada ministério tem uma **antecedência** em minutos (`ministerios.antecedencia_min`, de 0 a 240). A **Projeção** tem **60**: o time vê todos os horários **1 hora antes** do horário da agenda da igreja (domingo 9h → 8h; domingo 18h30 → 17h30; quarta 19h30 → 18h30).
 - A **agenda geral da igreja não muda**: o horário oficial do evento continua o mesmo; o ajuste é só no que o time vê.
 - Onde vale: tela inicial (próximo evento, minhas escalas, time de hoje, pendências do facilitador), Minhas escalas, Montar escala, Vagas abertas, Trocas, Ocorrências, "Adicionar à agenda" do celular e os WhatsApps do time (lembrete de véspera, vaga aberta, troca, chegada e ocorrência).
-- Onde **não** vale: a Agenda da igreja, a programação do culto e o repertório (são o roteiro do culto, no horário oficial). O botão **"Cheguei"** continua contando a partir do horário oficial do culto. No Montar escala, "Alterar dia/horário" (master) edita o horário oficial.
+- Onde **não** vale: a Agenda da igreja, a programação do culto e o repertório (são o roteiro do culto, no horário oficial). No Montar escala, "Alterar dia/horário" (master) edita o horário oficial.
+- **"Cheguei" (02/12)**: também segue o horário do time. Para a Projeção, o botão abre 3 h antes do horário do time e "chegou no horário" (+3 pontos) vale até o horário do time (ex.: quarta, até 18h30).
 - Para dar antecedência a outro ministério, basta mudar o número no banco (`update ministerios set antecedencia_min = 30 where nome = '...'`).

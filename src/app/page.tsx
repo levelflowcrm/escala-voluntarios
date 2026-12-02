@@ -163,11 +163,11 @@ export default async function Inicio() {
   // A ordenação por tabela relacionada não ordena as linhas principais; ordena aqui.
   const porData = (lista: Linha[], sentido: 1 | -1) =>
     lista.sort((a, b) => sentido * (+new Date(a.eventos.inicio) - +new Date(b.eventos.inicio)));
-  // Horário do time: ministérios que chegam antes (ex.: Projeção) veem o horário já adiantado;
-  // o "Cheguei" continua contando a partir do horário oficial do culto.
+  // Horário do time: ministérios que chegam antes (ex.: Projeção) veem o horário já adiantado
+  // (o "Cheguei" também conta a partir do horário do time).
   const doTime = (l: Linha): Linha => ({
     ...l,
-    eventos: { ...l.eventos, inicio: inicioDoTime(l.eventos.inicio, l.ministerios?.antecedencia_min), inicioOficial: l.eventos.inicio },
+    eventos: { ...l.eventos, inicio: inicioDoTime(l.eventos.inicio, l.ministerios?.antecedencia_min) },
   });
   const proximas = porData((futuras ?? []) as unknown as Linha[], 1).map(doTime);
   const historico = porData((passadas ?? []) as unknown as Linha[], -1).map(doTime);
