@@ -262,6 +262,12 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Na Agenda, os cultos fixos aparecem em lista compacta por mês (dia, horário e nome); os demais eventos em cartões.
 - **Cancelar/apagar um culto fixo** (pela Agenda ou pelo Montar escala) registra uma pausa naquele dia, e ele não volta sozinho. Para desfazer, o master remove a pausa em Cultos fixos.
 
+## Ocorrências: "Tudo em ordem" (30/11)
+
+- Com o culto escolhido, o voluntário pode tocar em **"✅ Tudo em ordem neste culto"** quando não houve nada fora do normal. É um registro de um toque: já nasce resolvido, como "só para registro", e **não manda WhatsApp nem push** ao facilitador.
+- Uma confirmação por voluntário, ministério e culto. Depois de confirmar, o formulário mostra "Você já confirmou que estava tudo em ordem neste culto"; ocorrências de verdade continuam podendo ser registradas.
+- O facilitador vê, em "✅ Tudo em ordem (confirmado pelo time)", os últimos cultos com os nomes de quem confirmou, separado das ocorrências a tratar.
+
 ## Horário do time: Projeção 1 hora antes (02/12)
 
 - Cada ministério tem uma **antecedência** em minutos (`ministerios.antecedencia_min`, de 0 a 240). A **Projeção** tem **60**: o time vê todos os horários **1 hora antes** do horário da agenda da igreja (domingo 9h → 8h; domingo 18h30 → 17h30; quarta 19h30 → 18h30).

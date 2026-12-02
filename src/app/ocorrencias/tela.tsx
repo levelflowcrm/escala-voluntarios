@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { fmtDataHora } from "@/lib/datas";
-import { GRAVIDADES, TIPOS, type CultoOpcao, type Gravidade, type StatusOcorrencia, type TipoOcorrencia } from "@/lib/ocorrencias";
-import { registrar, tratar } from "./acoes";
+import { GRAVIDADES, TIPOS, type CultoOpcao, type Gravidade, type StatusOcorrencia, type TipoOcorrencia, TUDO_EM_ORDEM, type TipoRegistro } from "@/lib/ocorrencias";
+import { registrar, tratar, tudoEmOrdem } from "./acoes";
 
 export type Ocorrencia = {
   id: string;
-  tipo: TipoOcorrencia;
+  tipo: TipoRegistro;
+  eventoId: string | null;
+  ministerioId: string;
   gravidade: Gravidade;
   texto: string;
   status: StatusOcorrencia;
@@ -40,7 +42,17 @@ const chip = (ativo: boolean) =>
       : "border-neutral-300 dark:border-neutral-700"
   }`;
 
-function Formulario({ ministerios, cultos, sugerido }: { ministerios: { id: string; nome: string }[]; cultos: CultoOpcao[]; sugerido: string | null }) {
+function Formulario({
+  ministerios,
+  cultos,
+  sugerido,
+  confirmados,
+}: {
+  ministerios: { id: string; nome: string }[];
+  cultos: CultoOpcao[];
+  sugerido: string | null;
+  confirmados: string[]; // "evento|ministério" em que eu já confirmei "tudo em ordem"
+}) {
   const inicial = cultos.find((c) => c.eventoId === sugerido) ?? null;
   const [culto, setCulto] = useState<string>(inicial ? `${inicial.eventoId}|${inicial.ministerioId}` : "");
   const [min, setMin] = useState(inicial?.ministerioId ?? ministerios[0].id);
@@ -49,6 +61,19 @@ function Formulario({ ministerios, cultos, sugerido }: { ministerios: { id: stri
   const [texto, setTexto] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
   const [pendente, iniciar] = useTransition();
+  const [confirmadosAgora, setConfirmadosAgora] = useState<string[]>([]);
+  const jaConfirmou = !!culto && (confirmados.includes(culto) || confirmadosAgora.includes(culto));
+
+  const confirmarTudoEmOrdem = () =>
+    iniciar(async () => {
+      const [eventoId, ministerioId] = culto.split("|");
+      const r = await tudoEmOrdem(eventoId, ministerioId);
+      if (r.erro) setMsg({ ok: false, texto: r.erro });
+      else {
+        setConfirmadosAgora((l) => [...l, culto]);
+        setMsg({ ok: true, texto: "Registrado: tudo em ordem neste culto ✓ Obrigado!" });
+      }
+    });
 
   const escolherCulto = (v: string) => {
     setCulto(v);
@@ -71,6 +96,25 @@ function Formulario({ ministerios, cultos, sugerido }: { ministerios: { id: stri
           <option value="">Fora de culto / outro momento</option>
         </select>
       </label>
+
+      {culto &&
+        (jaConfirmou ? (
+          <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+            ✅ Você já confirmou que estava tudo em ordem neste culto.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              disabled={pendente}
+              onClick={confirmarTudoEmOrdem}
+              className="h-12 rounded-xl bg-emerald-600 font-medium text-white disabled:opacity-60"
+            >
+              ✅ Tudo em ordem neste culto
+            </button>
+            <span className="text-center text-xs text-neutral-500">Nada fora do normal? Confirme com um toque. Ou registre abaixo o que aconteceu.</span>
+          </div>
+        ))}
 
       {ministerios.length > 1 && (
         <label className="flex flex-col gap-1 text-sm">
@@ -152,7 +196,27 @@ function Formulario({ ministerios, cultos, sugerido }: { ministerios: { id: stri
   );
 }
 
+function CartaoTudoEmOrdem({ o }: { o: Ocorrencia }) {
+  return (
+    <article className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-2.5 text-sm dark:border-emerald-900 dark:bg-emerald-950/30">
+      <span aria-hidden>✅</span>
+      <p className="min-w-0 flex-1">
+        <strong className="font-medium">Tudo em ordem</strong>
+        <span className="block truncate text-xs text-neutral-500">
+          {o.recebida && `${o.autor} · `}
+          {o.culto ? `${o.culto.titulo} (${fmtDataHora.format(new Date(o.culto.inicio))})` : o.ministerio}
+        </span>
+      </p>
+    </article>
+  );
+}
+
 function Cartao({ o }: { o: Ocorrencia }) {
+  if (o.tipo === TUDO_EM_ORDEM) return <CartaoTudoEmOrdem o={o} />;
+  return <CartaoOcorrencia o={o} />;
+}
+
+function CartaoOcorrencia({ o }: { o: Ocorrencia }) {
   const [pendente, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const [resposta, setResposta] = useState("");
@@ -226,16 +290,33 @@ export function TelaOcorrencias({
   sugerido,
   recebidas,
   minhas,
+  confirmados = [],
 }: {
   ministerios: { id: string; nome: string }[];
   cultos: CultoOpcao[];
   sugerido: string | null;
   recebidas: Ocorrencia[];
   minhas: Ocorrencia[];
+  confirmados?: string[];
 }) {
   const [verResolvidas, setVerResolvidas] = useState(false);
-  const pendentes = recebidas.filter((o) => o.status !== "resolvida");
-  const resolvidas = recebidas.filter((o) => o.status === "resolvida");
+  const ocorrencias = recebidas.filter((o) => o.tipo !== TUDO_EM_ORDEM);
+  const confirmacoes = recebidas.filter((o) => o.tipo === TUDO_EM_ORDEM);
+  const pendentes = ocorrencias.filter((o) => o.status !== "resolvida");
+  const resolvidas = ocorrencias.filter((o) => o.status === "resolvida");
+  // "Tudo em ordem" do time, agrupado por culto (mais recentes primeiro)
+  const porCulto = new Map<string, { rotulo: string; inicio: string; nomes: string[] }>();
+  for (const o of confirmacoes) {
+    const chave = `${o.eventoId}|${o.ministerio}`;
+    const g = porCulto.get(chave) ?? {
+      rotulo: o.culto ? `${o.culto.titulo} · ${fmtDataHora.format(new Date(o.culto.inicio))}` : o.ministerio,
+      inicio: o.culto?.inicio ?? o.criadoEm,
+      nomes: [],
+    };
+    g.nomes.push(o.autor);
+    porCulto.set(chave, g);
+  }
+  const gruposTudoEmOrdem = [...porCulto.values()].sort((a, b) => b.inicio.localeCompare(a.inicio)).slice(0, 6);
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-8">
       <Link href="/" className="text-sm text-neutral-500 underline">← Voltar</Link>
@@ -245,12 +326,24 @@ export function TelaOcorrencias({
       </div>
 
       {ministerios.length > 0 ? (
-        <Formulario ministerios={ministerios} cultos={cultos} sugerido={sugerido} />
+        <Formulario ministerios={ministerios} cultos={cultos} sugerido={sugerido} confirmados={confirmados} />
       ) : (
         <p className="text-neutral-500">Você ainda não está em nenhum ministério.</p>
       )}
 
-      {recebidas.length > 0 && (
+      {gruposTudoEmOrdem.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-neutral-500">✅ Tudo em ordem (confirmado pelo time)</h2>
+          {gruposTudoEmOrdem.map((g) => (
+            <div key={g.rotulo} className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-2.5 text-sm dark:border-emerald-900 dark:bg-emerald-950/30">
+              <p className="font-medium">{g.rotulo}</p>
+              <p className="text-xs text-neutral-600 dark:text-neutral-400">{g.nomes.join(", ")}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {ocorrencias.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-neutral-500">
             Recebidas do time {pendentes.length > 0 && `· ${pendentes.length} para tratar`}
