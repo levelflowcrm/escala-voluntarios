@@ -45,7 +45,7 @@ export type Linha = {
   chegou_em?: string | null;
   eventos: { id?: string; titulo: string; inicio: string; cor?: string | null };
   funcoes: { nome: string } | null;
-  ministerios: { nome: string } | null;
+  ministerios: { nome: string; antecedencia_min?: number | null } | null;
 };
 
 /** Parte visual da tela inicial (Minhas escalas). */
@@ -53,13 +53,13 @@ export function TelaInicio({
   nome,
   coordenador,
   repertorio,
-  metricas,
   producao = false,
   programacoes = [],
   parabens = null,
   timeDeHoje = [],
   admin = false,
   proximas,
+  emAndamento = null,
   historico,
   avisos = [],
   novosComunicados = 0,
@@ -78,13 +78,14 @@ export function TelaInicio({
   nome: string;
   coordenador: boolean;
   repertorio: boolean;
-  metricas: boolean;
   producao?: boolean;
   programacoes?: { eventoId: string; titulo: string; inicio: string }[];
   timeDeHoje?: GrupoTime[];
   parabens?: { nome: string; dia: string; foto: string | null; igreja: string } | null;
   admin?: boolean;
   proximas: Linha[];
+  /** escala de um culto que já começou, ainda dentro da janela do "Cheguei" */
+  emAndamento?: Linha | null;
   historico: Linha[];
   avisos?: { id: string; titulo: string; texto: string; ministerio: string }[];
   novosComunicados?: number;
@@ -101,9 +102,10 @@ export function TelaInicio({
   avisoDisponibilidade?: string | null;
 }) {
   const aguardando = proximas.filter((e) => e.status === "pendente").length;
-  const proximo = proximas.find((e) => e.status !== "recusado");
+  const proximo = emAndamento ?? proximas.find((e) => e.status !== "recusado");
+  const comecou = !!emAndamento;
   const faltam = proximo ? diasAte(proximo.eventos.inicio) : 0;
-  const quando = faltam <= 0 ? "Hoje" : faltam === 1 ? "Amanhã" : `Em ${faltam} dias`;
+  const quando = comecou ? "Agora" : faltam <= 0 ? "Hoje" : faltam === 1 ? "Amanhã" : `Em ${faltam} dias`;
 
   const cartao = (e: Linha, comResposta: boolean) => {
     const s = STATUS[e.status];
@@ -253,7 +255,7 @@ export function TelaInicio({
       {proximo && (
         <section className="flex flex-col gap-3 rounded-2xl bg-violet-600 p-5 text-white">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-violet-100">Próximo evento</h2>
+            <h2 className="text-sm font-medium text-violet-100">{comecou ? "Acontecendo agora" : "Próximo evento"}</h2>
             <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">{quando}</span>
           </div>
           <div>
@@ -271,7 +273,7 @@ export function TelaInicio({
               </>
             )}
           </p>
-          {proximo.status !== "pendente" && (
+          {proximo.status !== "pendente" && !comecou && (
             <BotaoAgenda
               sobreFundoEscuro
               titulo={`Servir: ${proximo.eventos.titulo}${proximo.funcoes ? ` · ${proximo.funcoes.nome}` : ""}`}
@@ -282,7 +284,9 @@ export function TelaInicio({
           {proximo.status !== "recusado" && (
             <BotaoCheguei escalaId={proximo.id} inicio={proximo.eventos.inicio} chegouEm={proximo.chegou_em ?? null} />
           )}
-          {proximo.status === "pendente" ? (
+          {comecou ? (
+            !proximo.chegou_em && <p className="text-sm text-violet-100">Já começou. Se você está chegando agora, toque em Cheguei para registrar sua presença.</p>
+          ) : proximo.status === "pendente" ? (
             <div className="rounded-xl bg-white p-3 text-neutral-900">
               <p className="mb-1 text-sm font-medium">Falta você confirmar:</p>
               <Resposta escalaId={proximo.id} status={proximo.status} />
@@ -349,11 +353,6 @@ export function TelaInicio({
         </Link>
       )}
 
-      {metricas && (
-        <Link href="/metricas" className="rounded-xl bg-blue-50 px-4 py-3 text-sm dark:bg-blue-950/30">
-          📊 Público, voluntários, online e decisões. <strong>Ver métricas dos cultos</strong>
-        </Link>
-      )}
 
       {coordenador && (
         <Link href="/maisfeliz" className="rounded-xl bg-violet-50 px-4 py-3 text-sm dark:bg-violet-950/40">

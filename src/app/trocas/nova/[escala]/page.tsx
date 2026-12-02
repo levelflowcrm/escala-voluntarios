@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { fmtDataHora } from "@/lib/datas";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { inicioDoTime } from "@/lib/horario-time";
 import { BotaoAcao } from "../../botoes";
 
 export default async function NovaTroca({ params }: { params: Promise<{ escala: string }> }) {
@@ -12,12 +13,13 @@ export default async function NovaTroca({ params }: { params: Promise<{ escala: 
 
   const { data: esc } = await supabase
     .from("escalas")
-    .select("id, eventos!inner(titulo, inicio), funcoes(nome)")
+    .select("id, eventos!inner(titulo, inicio), funcoes(nome), ministerios(antecedencia_min)")
     .eq("id", escala)
     .eq("pessoa_id", eu)
     .maybeSingle();
   if (!esc) redirect("/");
-  const ev = esc.eventos as unknown as { titulo: string; inicio: string };
+  const evento = esc.eventos as unknown as { titulo: string; inicio: string };
+  const ev = { ...evento, inicio: inicioDoTime(evento.inicio, (esc.ministerios as unknown as { antecedencia_min: number | null } | null)?.antecedencia_min) };
   const funcao = (esc.funcoes as unknown as { nome: string } | null)?.nome;
   const { data: colegas } = await supabase.rpc("colegas_para_troca", { p_escala: escala });
   const lista = (colegas ?? []) as { pessoa_id: string; nome: string }[];

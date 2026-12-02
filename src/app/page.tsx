@@ -4,10 +4,12 @@ import { calcularPendencias, type EscalaPend } from "@/lib/pendencias";
 import { proximosAniversarios } from "@/lib/aniversarios";
 import { diaNoFuso, limitesMes, mesAtual } from "@/lib/datas";
 import { agruparTime, type LinhaTime } from "@/lib/time-de-hoje";
+import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
+import { situacaoChegada } from "@/lib/chegada";
 import { deveAvisarDisponibilidade, proximoMes } from "@/lib/disponibilidade-mes";
 import { TelaInicio, type Linha } from "./tela-inicio";
 
-const CAMPOS = "id, papel, status, motivo, chegou_em, eventos!inner(id, titulo, inicio, cor), funcoes(nome), ministerios(nome)";
+const CAMPOS = "id, papel, status, motivo, chegou_em, eventos!inner(id, titulo, inicio, cor), funcoes(nome), ministerios(nome, antecedencia_min)";
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
@@ -135,7 +137,7 @@ export default async function Inicio() {
     const [{ data: esc }, { data: sit }] = await Promise.all([
       supabase
         .from("escalas")
-        .select("id, evento_id, funcao_id, papel, status, motivo, pessoas(nome), funcoes(nome), eventos!inner(titulo, inicio)")
+        .select("id, evento_id, funcao_id, papel, status, motivo, pessoas(nome), funcoes(nome), ministerios(antecedencia_min), eventos!inner(titulo, inicio)")
         .gte("eventos.inicio", agora)
         .lt("eventos.inicio", limite)
         .in("status", ["pendente", "confirmado", "recusado"]),
@@ -153,7 +155,7 @@ export default async function Inicio() {
         pessoa: (e.pessoas as unknown as { nome: string } | null)?.nome ?? "",
         funcao: (e.funcoes as unknown as { nome: string } | null)?.nome ?? "",
         evento: ev.titulo,
-        inicio: ev.inicio,
+        inicio: inicioDoTime(ev.inicio, (e.ministerios as unknown as { antecedencia_min: number | null } | null)?.antecedencia_min),
       };
     });
     pendencias = calcularPendencias(lista, new Set((sit ?? []).map((x) => x.evento_id)), new Date());
@@ -162,8 +164,18 @@ export default async function Inicio() {
   // A ordenação por tabela relacionada não ordena as linhas principais; ordena aqui.
   const porData = (lista: Linha[], sentido: 1 | -1) =>
     lista.sort((a, b) => sentido * (+new Date(a.eventos.inicio) - +new Date(b.eventos.inicio)));
-  const proximas = porData((futuras ?? []) as unknown as Linha[], 1);
-  const historico = porData((passadas ?? []) as unknown as Linha[], -1);
+  // Horário do time: ministérios que chegam antes (ex.: Projeção) veem o horário já adiantado
+  // (o "Cheguei" também conta a partir do horário do time).
+  const doTime = (l: Linha): Linha => ({
+    ...l,
+    eventos: { ...l.eventos, inicio: inicioDoTime(l.eventos.inicio, l.ministerios?.antecedencia_min) },
+  });
+  const proximas = porData((futuras ?? []) as unknown as Linha[], 1).map(doTime);
+  const historico = porData((passadas ?? []) as unknown as Linha[], -1).map(doTime);
+  // Culto que já começou mas ainda está na janela do "Cheguei" (até 4 h depois do horário do time):
+  // o cartão continua na tela para quem chegou atrasado conseguir marcar.
+  const emAndamento =
+    historico.find((e) => (e.status === "pendente" || e.status === "confirmado") && situacaoChegada(e.eventos.inicio) === "aberta") ?? null;
   // Serviu (ou serve) hoje: mostra o atalho para registrar ocorrência
   const hoje = diaNoFuso(new Date());
   const serviHoje = [...proximas, ...historico].some(
@@ -171,9 +183,11 @@ export default async function Inicio() {
   );
 
   const { data: timeLinhas } = await supabase.rpc("time_de_hoje");
-  const timeDeHoje = agruparTime((timeLinhas ?? []) as LinhaTime[]);
+  const antecedencias = await antecedenciasDosTimes(supabase);
+  const timeDeHoje = agruparTime(
+    ((timeLinhas ?? []) as LinhaTime[]).map((l) => ({ ...l, inicio: inicioDoTime(l.inicio, antecedencias.porId.get(l.ministerio_id)) })),
+  );
   const { data: verRepertorio } = await supabase.rpc("pode_ver_repertorio");
-  const { data: verMetricas } = await supabase.rpc("pode_ver_metricas");
   // Programação do culto: a Produção monta; o voluntário vê a publicada dos cultos em que está escalado (próximos 7 dias)
   const { data: producao } = await supabase.rpc("sou_producao");
   const seteDias = Date.now() + 7 * 86_400_000;
@@ -207,12 +221,12 @@ export default async function Inicio() {
       coordenador={!!coordenador}
       timeDeHoje={timeDeHoje}
       repertorio={!!verRepertorio}
-      metricas={!!verMetricas}
       producao={!!producao}
       programacoes={programacoes}
       parabens={aniversarioHoje ? { nome: (pessoa?.nome ?? "").split(" ")[0], dia: hojeSp, foto: fotoLinha?.foto ?? null, igreja: nomeIgreja.replace(/^Igreja\s+/, "") } : null}
       admin={!!admin}
       proximas={proximas}
+      emAndamento={emAndamento}
       historico={historico}
       avisoDisponibilidade={avisoDisponibilidade}
       novosComunicados={(novos ?? 0) + chegadasNovas + (avisosNaoLidos ?? 0)}

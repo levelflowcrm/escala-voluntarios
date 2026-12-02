@@ -247,6 +247,8 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 
 ## Métricas só nos cultos oficiais (29/11)
 
+> **Fora do app desde 30/11/2026** (não serão usadas por enquanto). Código guardado no branch `arquivo/metricas`; banco intacto. Ver `docs/ARQUIVO-METRICAS.md`.
+
 - As métricas (contagem de público, online, voluntários, estacionamento etc.) são feitas **só nos cultos oficiais**: os eventos gerados dos **cultos fixos** (hoje quarta, domingo de manhã e domingo à noite).
 - Conferências, reuniões, ensaios e demais eventos **não pedem contagem**: não aparecem no painel, não contam como "sem contagem", não entram nas médias nem no relatório em PDF.
 - O filtro do painel lista só os cultos fixos. Se o master mudar os cultos fixos, as métricas acompanham.
@@ -266,3 +268,19 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Os **cultos fixos** (hoje: quarta 19h30, domingo 9h e domingo 18h30, conforme a tela Cultos fixos) ficam **sempre criados** de hoje até o fim do 3º mês seguinte, com as datas certas. A criação roda ao abrir a Agenda e na rotina diária das 7h30; não duplica e nunca cria em dia que já passou.
 - Na Agenda, os cultos fixos aparecem em lista compacta por mês (dia, horário e nome); os demais eventos em cartões.
 - **Cancelar/apagar um culto fixo** (pela Agenda ou pelo Montar escala) registra uma pausa naquele dia, e ele não volta sozinho. Para desfazer, o master remove a pausa em Cultos fixos.
+
+## Ocorrências: "Tudo em ordem" (30/11)
+
+- Com o culto escolhido, o voluntário pode tocar em **"✅ Tudo em ordem neste culto"** quando não houve nada fora do normal. É um registro de um toque: já nasce resolvido, como "só para registro", e **não manda WhatsApp nem push** ao facilitador.
+- Uma confirmação por voluntário, ministério e culto. Depois de confirmar, o formulário mostra "Você já confirmou que estava tudo em ordem neste culto"; ocorrências de verdade continuam podendo ser registradas.
+- O facilitador vê, em "✅ Tudo em ordem (confirmado pelo time)", os últimos cultos com os nomes de quem confirmou, separado das ocorrências a tratar.
+
+## Horário do time: Projeção 1 hora antes (02/12)
+
+- Cada ministério tem uma **antecedência** em minutos (`ministerios.antecedencia_min`, de 0 a 240). A **Projeção** tem **60**: o time vê todos os horários **1 hora antes** do horário da agenda da igreja (domingo 9h → 8h; domingo 18h30 → 17h30; quarta 19h30 → 18h30).
+- A **agenda geral da igreja não muda**: o horário oficial do evento continua o mesmo; o ajuste é só no que o time vê.
+- Onde vale: tela inicial (próximo evento, minhas escalas, time de hoje, pendências do facilitador), Minhas escalas, Montar escala, Vagas abertas, Trocas, Ocorrências, "Adicionar à agenda" do celular e os WhatsApps do time (lembrete de véspera, vaga aberta, troca, chegada e ocorrência).
+- Onde **não** vale: a Agenda da igreja, a programação do culto e o repertório (são o roteiro do culto, no horário oficial). No Montar escala, "Alterar dia/horário" (master) edita o horário oficial.
+- **"Cheguei" (02/12)**: também segue o horário do time. Para a Projeção, o botão abre 3 h antes do horário do time e "chegou no horário" (+3 pontos) vale até o horário do time (ex.: quarta, até 18h30).
+- **Atrasados (02/12)**: depois que o culto começa, o cartão vira "Acontecendo agora" e continua na tela inicial enquanto o "Cheguei" estiver aberto (até 4 h depois do horário do time), para quem chegou atrasado conseguir marcar.
+- Para dar antecedência a outro ministério, basta mudar o número no banco (`update ministerios set antecedencia_min = 30 where nome = '...'`).

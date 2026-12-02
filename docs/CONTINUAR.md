@@ -41,10 +41,11 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - #116 Botão "Minha disponibilidade" em amarelo claro no Perfil.
 - #118 Tela inicial: cartão do nível (ícone · nome · pontos, leva a /pontuacao) e "🙌 Você serviu N vezes neste mês" logo abaixo do cumprimento.
 
+### Publicado em 02/12
+- #121 **Horário do time**: Projeção vê tudo 1 hora antes (SQL 65 aplicado). #117 **Tudo em ordem** (SQL 64 aplicado). #119 **Métricas fora do app**. **Cheguei no horário do time** (SQL 66). #124 **Funções opcionais**: Câmera Grua e Câmera Móvel fora da sugestão automática, escala manual (SQL 67 aplicado).
+
 ### Esperando publicação
-- **Funções opcionais (Câmera Grua e Câmera Móvel)**: rodar `supabase/migrations/20261202000065_funcoes_opcionais.sql` no SQL Editor **antes** do merge (o código lê a coluna `funcoes.opcional`).
-- **#117 "✅ Tudo em ordem neste culto"** (Ocorrências): falta rodar `supabase/migrations/20261130000064_ocorrencias_tudo_em_ordem.sql` no Supabase (a gravação pela sessão foi barrada); depois, merge.
-- **#119 Retirar as Métricas do app**: pronto, sem SQL; aguarda "pode publicar". Código completo guardado no branch **`arquivo/metricas`** (commit `ea40eec`); banco intacto; como trazer de volta em `docs/ARQUIVO-METRICAS.md`.
+- Nada pendente.
 
 ### Investigação aberta: login que não fica salvo
 - Supabase sem limite de sessão (sem timebox/inatividade) e cookie do app de 400 dias: o servidor não derruba ninguém.
@@ -53,7 +54,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - Proposta: detectar navegador interno (WhatsApp/Instagram) e mostrar "abrir no navegador"; registrar aparelho/navegador de cada login para diagnóstico.
 
 ### Botão "Cheguei"
-- Abre 3 h antes do início (todos os cultos). Problema encontrado: o cartão "Próximo evento" só mostra eventos que ainda não começaram, então o botão **some na hora do início** (atrasados não conseguem marcar). Correção proposta, aguardando o master.
+- Abre 3 h antes do horário do time e fecha 4 h depois. Depois do início, o cartão vira "Acontecendo agora" e fica na tela para os atrasados marcarem (PR do 02/12).
 
 ### Produção (permissão para montar a programação)
 - **William Oliveira**, **Venderson Nunes** e **Luciano Oliveira (admin master)**. William e Venderson são facilitadores do ministério "Produção" (não são administradores).
@@ -69,6 +70,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - **Ocorrências** (`/ocorrencias`): qualquer voluntário registra (8 tipos amplos, gravidade); o facilitador do ministério recebe por WhatsApp/push e responde; relato não é editado nem apagado.
 - **Compromissos do time** (`/compromissos`): facilitador marca reunião on-line/presencial, ensaio, confraternização ou treinamento só para o próprio ministério; fora do calendário oficial; aparecem em **amarelo suave** (faixa amarela à esquerda).
 - **Métricas**: só nos cultos oficiais; **saindo do app** com o #119 (guardadas no branch `arquivo/metricas`, ver `docs/ARQUIVO-METRICAS.md`).
+- **Horário do time**: Projeção vê todos os horários 1 hora antes (`ministerios.antecedencia_min = 60`), inclusive a janela e a pontualidade do Cheguei; agenda geral, programação e repertório ficam no oficial.
 - **Agenda** (`/agenda`): por mês, cultos fixos automáticos 3 meses à frente, "+ Adicionar evento em [mês]" para o master.
 - **Ocorrências — Tudo em ordem** (#117): botão de um toque, sem aviso ao facilitador, uma vez por culto.
 - **Programação do culto** (`/programacao`, após o #109): só quem tem a permissão **Produção** monta e publica (William, Venderson e o master; o master liga/desliga em Permissões). Momentos com emoji (16 opções), nome, responsável e duração (botões − e + de 1 em 1); horários calculados a partir do início do evento. Publicar avisa os escalados do evento por WhatsApp e push. Visual no estilo da arte da Produção (fundo escuro e dourado); emojis em círculo **só com borda dourada** (decisão do master: mais sutil).
@@ -96,4 +98,4 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - Revogar tokens de teste do Supabase que tenham sobrado (https://supabase.com/dashboard/account/tokens).
 - Avisos de lint antigos em `public/sw.js` (variável `e` não usada); inofensivos.
 - Cadastro de funções e facilitadores de ministérios que ainda não têm.
-- Login que não fica salvo (respostas do master, acima). Correção do "Cheguei" para atrasados.
+- Login que não fica salvo (respostas do master, acima).

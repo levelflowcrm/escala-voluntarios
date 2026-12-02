@@ -4,6 +4,7 @@ import { BotaoAgenda } from "../botao-agenda";
 import { fmtMes, limitesMes, primeiraMaiuscula, mesAtual, mesValido, somarMes } from "@/lib/datas";
 import { corDoEvento, CORES } from "@/lib/cores-evento";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { inicioDoTime } from "@/lib/horario-time";
 import { CARTAO_COMPROMISSO, HORA_COMPROMISSO, TEXTO_COMPROMISSO, rotuloCompromisso } from "@/lib/compromissos";
 
 type Linha = {
@@ -12,7 +13,7 @@ type Linha = {
   status: "pendente" | "confirmado";
   eventos: { titulo: string; inicio: string; cor: string | null; tipos_evento: { cor: string | null } | null };
   funcoes: { nome: string } | null;
-  ministerios: { nome: string } | null;
+  ministerios: { nome: string; antecedencia_min: number | null } | null;
 };
 
 const FUSO = "America/Sao_Paulo";
@@ -36,14 +37,18 @@ export default async function MinhasEscalas({ searchParams }: { searchParams: Pr
 
   let consulta = supabase
     .from("escalas")
-    .select("id, papel, status, funcoes(nome), ministerios(nome), eventos!inner(titulo, inicio, cor, tipos_evento(cor))")
+    .select("id, papel, status, funcoes(nome), ministerios(nome, antecedencia_min), eventos!inner(titulo, inicio, cor, tipos_evento(cor))")
     .eq("pessoa_id", eu)
     .in("status", ["pendente", "confirmado"])
     .order("inicio", { referencedTable: "eventos" });
   consulta = proximas
     ? consulta.gte("eventos.inicio", new Date().toISOString()).limit(60)
     : consulta.gte("eventos.inicio", inicio).lt("eventos.inicio", fim);
-  const lista = ((await consulta).data ?? []) as unknown as Linha[];
+  // Horário do time: ministérios que chegam antes (ex.: Projeção) veem o horário já adiantado
+  const lista = (((await consulta).data ?? []) as unknown as Linha[]).map((l) => ({
+    ...l,
+    eventos: { ...l.eventos, inicio: inicioDoTime(l.eventos.inicio, l.ministerios?.antecedencia_min) },
+  }));
 
   // Compromissos do time (reuniões, ensaios...): a RLS devolve só os dos meus ministérios
   let consultaComp = supabase
