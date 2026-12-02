@@ -5,6 +5,7 @@ import { proximosAniversarios } from "@/lib/aniversarios";
 import { diaNoFuso, limitesMes, mesAtual } from "@/lib/datas";
 import { agruparTime, type LinhaTime } from "@/lib/time-de-hoje";
 import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
+import { situacaoChegada } from "@/lib/chegada";
 import { deveAvisarDisponibilidade, proximoMes } from "@/lib/disponibilidade-mes";
 import { TelaInicio, type Linha } from "./tela-inicio";
 
@@ -171,6 +172,10 @@ export default async function Inicio() {
   });
   const proximas = porData((futuras ?? []) as unknown as Linha[], 1).map(doTime);
   const historico = porData((passadas ?? []) as unknown as Linha[], -1).map(doTime);
+  // Culto que já começou mas ainda está na janela do "Cheguei" (até 4 h depois do horário do time):
+  // o cartão continua na tela para quem chegou atrasado conseguir marcar.
+  const emAndamento =
+    historico.find((e) => (e.status === "pendente" || e.status === "confirmado") && situacaoChegada(e.eventos.inicio) === "aberta") ?? null;
   // Serviu (ou serve) hoje: mostra o atalho para registrar ocorrência
   const hoje = diaNoFuso(new Date());
   const serviHoje = [...proximas, ...historico].some(
@@ -221,6 +226,7 @@ export default async function Inicio() {
       parabens={aniversarioHoje ? { nome: (pessoa?.nome ?? "").split(" ")[0], dia: hojeSp, foto: fotoLinha?.foto ?? null, igreja: nomeIgreja.replace(/^Igreja\s+/, "") } : null}
       admin={!!admin}
       proximas={proximas}
+      emAndamento={emAndamento}
       historico={historico}
       avisoDisponibilidade={avisoDisponibilidade}
       novosComunicados={(novos ?? 0) + chegadasNovas + (avisosNaoLidos ?? 0)}

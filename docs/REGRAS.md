@@ -277,4 +277,5 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Onde vale: tela inicial (próximo evento, minhas escalas, time de hoje, pendências do facilitador), Minhas escalas, Montar escala, Vagas abertas, Trocas, Ocorrências, "Adicionar à agenda" do celular e os WhatsApps do time (lembrete de véspera, vaga aberta, troca, chegada e ocorrência).
 - Onde **não** vale: a Agenda da igreja, a programação do culto e o repertório (são o roteiro do culto, no horário oficial). No Montar escala, "Alterar dia/horário" (master) edita o horário oficial.
 - **"Cheguei" (02/12)**: também segue o horário do time. Para a Projeção, o botão abre 3 h antes do horário do time e "chegou no horário" (+3 pontos) vale até o horário do time (ex.: quarta, até 18h30).
+- **Atrasados (02/12)**: depois que o culto começa, o cartão vira "Acontecendo agora" e continua na tela inicial enquanto o "Cheguei" estiver aberto (até 4 h depois do horário do time), para quem chegou atrasado conseguir marcar.
 - Para dar antecedência a outro ministério, basta mudar o número no banco (`update ministerios set antecedencia_min = 30 where nome = '...'`).
