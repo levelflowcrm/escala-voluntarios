@@ -25,6 +25,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
   resposta em 600 caracteres; para respostas longas, chamar a API direto). Em 30/11 a **gravação**
   pela sessão passou a ser **barrada pela proteção do Claude Code** (precisa de permissão explícita
   ou o master cola o SQL no SQL Editor). Se o token for revogado, colar os SQLs no SQL Editor.
+- A Vercel pode **ignorar um merge** que chega colado no anterior (aconteceu com o #124 em 02/12): esperar a publicação anterior terminar antes do próximo merge. O "Redeploy" do painel republica a MESMA versão; para publicar a mais nova, use "Create Deployment" na `main` ou faça um novo merge.
 - Merge de PR só com o "pode publicar" do master (a proteção barra merge sem pedido explícito).
 - Tags git não podem ser enviadas deste ambiente; para guardar uma versão, usar um **branch** (ex.: `arquivo/metricas`).
 - Testes do banco: `npm run test:banco` (Postgres temporário; para no primeiro erro).
