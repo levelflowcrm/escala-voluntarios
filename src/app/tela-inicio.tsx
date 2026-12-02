@@ -53,7 +53,6 @@ export function TelaInicio({
   nome,
   coordenador,
   repertorio,
-  metricas,
   producao = false,
   programacoes = [],
   parabens = null,
@@ -78,7 +77,6 @@ export function TelaInicio({
   nome: string;
   coordenador: boolean;
   repertorio: boolean;
-  metricas: boolean;
   producao?: boolean;
   programacoes?: { eventoId: string; titulo: string; inicio: string }[];
   timeDeHoje?: GrupoTime[];
@@ -349,11 +347,6 @@ export function TelaInicio({
         </Link>
       )}
 
-      {metricas && (
-        <Link href="/metricas" className="rounded-xl bg-blue-50 px-4 py-3 text-sm dark:bg-blue-950/30">
-          📊 Público, voluntários, online e decisões. <strong>Ver métricas dos cultos</strong>
-        </Link>
-      )}
 
       {coordenador && (
         <Link href="/maisfeliz" className="rounded-xl bg-violet-50 px-4 py-3 text-sm dark:bg-violet-950/40">
