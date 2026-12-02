@@ -45,6 +45,8 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - **#117 "✅ Tudo em ordem neste culto"** (Ocorrências): falta rodar `supabase/migrations/20261130000064_ocorrencias_tudo_em_ordem.sql` no Supabase (a gravação pela sessão foi barrada); depois, merge.
 - **#119 Retirar as Métricas do app**: pronto, sem SQL; aguarda "pode publicar". Código completo guardado no branch **`arquivo/metricas`** (commit `ea40eec`); banco intacto; como trazer de volta em `docs/ARQUIVO-METRICAS.md`.
 
+- **Horário do time (Projeção 1 hora antes)**: PR aberto; falta rodar `supabase/migrations/20261202000065_horario_do_time.sql` **antes** do merge (o app passa a ler `ministerios.antecedencia_min`).
+
 ### Investigação aberta: login que não fica salvo
 - Supabase sem limite de sessão (sem timebox/inatividade) e cookie do app de 400 dias: o servidor não derruba ninguém.
 - Vários voluntários têm muitas sessões (até 9) = o **celular esquece o login**. Suspeita principal: links do **WhatsApp no iPhone** abrem num navegador interno, separado do Safari; o app instalado no iPhone também guarda login à parte.
@@ -68,6 +70,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - **Ocorrências** (`/ocorrencias`): qualquer voluntário registra (8 tipos amplos, gravidade); o facilitador do ministério recebe por WhatsApp/push e responde; relato não é editado nem apagado.
 - **Compromissos do time** (`/compromissos`): facilitador marca reunião on-line/presencial, ensaio, confraternização ou treinamento só para o próprio ministério; fora do calendário oficial; aparecem em **amarelo suave** (faixa amarela à esquerda).
 - **Métricas**: só nos cultos oficiais; **saindo do app** com o #119 (guardadas no branch `arquivo/metricas`, ver `docs/ARQUIVO-METRICAS.md`).
+- **Horário do time**: Projeção vê todos os horários 1 hora antes (`ministerios.antecedencia_min = 60`); agenda geral, programação e repertório ficam no oficial.
 - **Agenda** (`/agenda`): por mês, cultos fixos automáticos 3 meses à frente, "+ Adicionar evento em [mês]" para o master.
 - **Ocorrências — Tudo em ordem** (#117): botão de um toque, sem aviso ao facilitador, uma vez por culto.
 - **Programação do culto** (`/programacao`, após o #109): só quem tem a permissão **Produção** monta e publica (William, Venderson e o master; o master liga/desliga em Permissões). Momentos com emoji (16 opções), nome, responsável e duração (botões − e + de 1 em 1); horários calculados a partir do início do evento. Publicar avisa os escalados do evento por WhatsApp e push. Visual no estilo da arte da Produção (fundo escuro e dourado); emojis em círculo **só com borda dourada** (decisão do master: mais sutil).

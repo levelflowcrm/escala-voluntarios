@@ -1,6 +1,10 @@
 /** Ocorrências: textos, ordem da lista e escolha do culto sugerido no formulário. */
 
 export type TipoOcorrencia = "equipamento" | "tecnico" | "equipe" | "pessoas" | "seguranca" | "estrutura" | "programacao" | "outro";
+/** Tipo especial: o voluntário confirma que no culto não houve nada fora do normal. */
+export const TUDO_EM_ORDEM = "tudo_em_ordem";
+export const TEXTO_TUDO_EM_ORDEM = "Tudo em ordem neste culto. Nada fora do normal.";
+export type TipoRegistro = TipoOcorrencia | typeof TUDO_EM_ORDEM;
 export type Gravidade = "informativa" | "normal" | "urgente";
 export type StatusOcorrencia = "aberta" | "ciente" | "resolvida";
 
