@@ -43,9 +43,9 @@ export type Linha = {
   status: string;
   motivo: string | null;
   chegou_em?: string | null;
-  eventos: { id?: string; titulo: string; inicio: string; cor?: string | null };
+  eventos: { id?: string; titulo: string; inicio: string; inicioOficial?: string; cor?: string | null };
   funcoes: { nome: string } | null;
-  ministerios: { nome: string } | null;
+  ministerios: { nome: string; antecedencia_min?: number | null } | null;
 };
 
 /** Parte visual da tela inicial (Minhas escalas). */
@@ -280,7 +280,7 @@ export function TelaInicio({
             />
           )}
           {proximo.status !== "recusado" && (
-            <BotaoCheguei escalaId={proximo.id} inicio={proximo.eventos.inicio} chegouEm={proximo.chegou_em ?? null} />
+            <BotaoCheguei escalaId={proximo.id} inicio={proximo.eventos.inicioOficial ?? proximo.eventos.inicio} chegouEm={proximo.chegou_em ?? null} />
           )}
           {proximo.status === "pendente" ? (
             <div className="rounded-xl bg-white p-3 text-neutral-900">

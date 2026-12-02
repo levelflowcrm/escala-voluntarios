@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { limitesMes, mesAtual, mesValido } from "@/lib/datas";
 import { ministeriosQueCoordeno } from "@/lib/ministerios";
+import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { type EventoGrade } from "./grade";
 import { TelaMontar } from "./tela";
@@ -17,6 +18,8 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
   const ministerio = ministerios.find((m) => m.id === params.min) ?? ministerios[0];
   const mes = mesValido(params.mes) ? params.mes : mesAtual();
   const { inicio, fim } = limitesMes(mes);
+  // Horário do time: ministérios que chegam antes (ex.: Projeção) veem o horário já adiantado
+  const antecedencia = (await antecedenciasDosTimes(supabase)).porId.get(ministerio.id) ?? 0;
 
   const [{ data: funcoes }, { data: eventosTodos }, { data: membros }, { data: dispensas }, { data: master }, { data: escaladosPeriodo }] = await Promise.all([
     supabase.from("funcoes").select("id, nome").eq("ministerio_id", ministerio.id).eq("ativo", true).order("ordem"),
@@ -32,7 +35,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
   // Eventos que este ministério dispensou saem da escala e ficam numa lista à parte
   const idsDispensados = new Set((dispensas ?? []).map((d) => d.evento_id as string));
   const eventos = (eventosTodos ?? []).filter((e) => !idsDispensados.has(e.id));
-  const dispensados = (eventosTodos ?? []).filter((e) => idsDispensados.has(e.id)).map((e) => ({ id: e.id, titulo: e.titulo, inicio: e.inicio }));
+  const dispensados = (eventosTodos ?? []).filter((e) => idsDispensados.has(e.id)).map((e) => ({ id: e.id, titulo: e.titulo, inicio: inicioDoTime(e.inicio, antecedencia) }));
   const eventoIds = (eventos ?? []).map((e) => e.id);
   const funcaoIds = (funcoes ?? []).map((f) => f.id);
 
@@ -89,7 +92,8 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
     return {
       id: e.id,
       titulo: e.titulo,
-      inicio: e.inicio,
+      inicio: inicioDoTime(e.inicio, antecedencia),
+      inicioOficial: e.inicio,
       cor: e.cor ?? null,
       passado: new Date(e.inicio).getTime() < agora,
       reuniao: e.convocacao_geral,

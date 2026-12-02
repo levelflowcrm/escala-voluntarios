@@ -261,3 +261,11 @@ confirmada e avisa o facilitador (sino e "Chegadas de hoje").
 - Os **cultos fixos** (hoje: quarta 19h30, domingo 9h e domingo 18h30, conforme a tela Cultos fixos) ficam **sempre criados** de hoje até o fim do 3º mês seguinte, com as datas certas. A criação roda ao abrir a Agenda e na rotina diária das 7h30; não duplica e nunca cria em dia que já passou.
 - Na Agenda, os cultos fixos aparecem em lista compacta por mês (dia, horário e nome); os demais eventos em cartões.
 - **Cancelar/apagar um culto fixo** (pela Agenda ou pelo Montar escala) registra uma pausa naquele dia, e ele não volta sozinho. Para desfazer, o master remove a pausa em Cultos fixos.
+
+## Horário do time: Projeção 1 hora antes (02/12)
+
+- Cada ministério tem uma **antecedência** em minutos (`ministerios.antecedencia_min`, de 0 a 240). A **Projeção** tem **60**: o time vê todos os horários **1 hora antes** do horário da agenda da igreja (domingo 9h → 8h; domingo 18h30 → 17h30; quarta 19h30 → 18h30).
+- A **agenda geral da igreja não muda**: o horário oficial do evento continua o mesmo; o ajuste é só no que o time vê.
+- Onde vale: tela inicial (próximo evento, minhas escalas, time de hoje, pendências do facilitador), Minhas escalas, Montar escala, Vagas abertas, Trocas, Ocorrências, "Adicionar à agenda" do celular e os WhatsApps do time (lembrete de véspera, vaga aberta, troca, chegada e ocorrência).
+- Onde **não** vale: a Agenda da igreja, a programação do culto e o repertório (são o roteiro do culto, no horário oficial). O botão **"Cheguei"** continua contando a partir do horário oficial do culto. No Montar escala, "Alterar dia/horário" (master) edita o horário oficial.
+- Para dar antecedência a outro ministério, basta mudar o número no banco (`update ministerios set antecedencia_min = 30 where nome = '...'`).
