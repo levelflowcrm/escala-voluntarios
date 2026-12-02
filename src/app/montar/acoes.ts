@@ -56,13 +56,45 @@ export async function definirTitular(
 
   if (atual?.pessoa_id === pessoaId) return { erro: null };
 
+  // Ainda sem resposta: some. Já confirmada: fica no histórico como "trocado".
+  const tirar = async (linha: { id: string; status: string }) =>
+    linha.status === "pendente"
+      ? await supabase.from("escalas").delete().eq("id", linha.id)
+      : await supabase.from("escalas").update({ status: "trocado" }).eq("id", linha.id);
+
+  // A pessoa escolhida já está em OUTRA função deste ministério no mesmo evento? Então é uma troca:
+  // ela sai de lá e quem estava aqui vai para o lugar dela (se for apto). Ministérios que permitem
+  // várias funções por pessoa (ex.: Projeção) não trocam.
+  type Linha = { id: string; status: string; funcao_id: string };
+  let outra: Linha | null = null;
+  if (pessoaId) {
+    const { data: min } = await supabase.from("ministerios").select("permite_multiplas_funcoes").eq("id", ministerioId).maybeSingle();
+    if (!min?.permite_multiplas_funcoes) {
+      const { data } = await supabase
+        .from("escalas")
+        .select("id, status, funcao_id")
+        .eq("evento_id", eventoId)
+        .eq("ministerio_id", ministerioId)
+        .eq("pessoa_id", pessoaId)
+        .eq("papel", "titular")
+        .in("status", ATIVOS)
+        .neq("funcao_id", funcaoId)
+        .limit(1)
+        .maybeSingle();
+      outra = data as Linha | null;
+    }
+  }
+
   if (atual) {
-    // Ainda sem resposta: some. Já confirmada: fica no histórico como "trocado".
-    const { error } =
-      atual.status === "pendente"
-        ? await supabase.from("escalas").delete().eq("id", atual.id)
-        : await supabase.from("escalas").update({ status: "trocado" }).eq("id", atual.id);
+    const { error } = await tirar(atual);
     if (error) return { erro: traduzirErro(error) };
+  }
+  if (outra) {
+    const { error } = await tirar(outra);
+    if (error) {
+      revalidatePath("/montar");
+      return { erro: traduzirErro(error) };
+    }
   }
 
   if (pessoaId) {
@@ -81,8 +113,32 @@ export async function definirTitular(
     }
   }
 
+  // Troca: quem estava aqui vai para a função que ficou livre, se for apto nela
+  if (outra && atual) {
+    const { data: apto } = await supabase
+      .from("habilitacoes")
+      .select("pessoa_id")
+      .eq("pessoa_id", atual.pessoa_id)
+      .eq("funcao_id", outra.funcao_id)
+      .eq("nivel", "apto")
+      .maybeSingle();
+    if (apto) {
+      const { error } = await supabase.from("escalas").insert({
+        evento_id: eventoId,
+        ministerio_id: ministerioId,
+        funcao_id: outra.funcao_id,
+        pessoa_id: atual.pessoa_id,
+        papel: "titular",
+      });
+      revalidatePath("/montar");
+      return error ? { erro: null, aviso: "Trocado. A outra função ficou vaga (não foi possível passar a pessoa para lá)." } : { erro: null, aviso: "Trocados de função." };
+    }
+    revalidatePath("/montar");
+    return { erro: null, aviso: "Trocado. A outra função ficou vaga: quem estava aqui não é apto nela." };
+  }
+
   revalidatePath("/montar");
-  return { erro: null };
+  return { erro: null, aviso: outra ? "Pessoa mudou de função; a função anterior ficou vaga." : undefined };
 }
 
 /** Cria no mês os cultos fixos (tipos de evento com dia da semana) que ainda não existem. */

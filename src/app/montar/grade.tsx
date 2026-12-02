@@ -238,10 +238,12 @@ export function Grade({
                           {(aptos[v.funcaoId] ?? []).map((p) => {
                             const outro = e.ocupados[p.id];
                             const jaEscalado = !!outro && p.id !== v.pessoaId;
+                            // Já está em outra função deste ministério no mesmo evento: escolher aqui troca os dois
+                            const aqui = p.id !== v.pessoaId ? e.vagas.find((o) => o.funcaoId !== v.funcaoId && o.pessoaId === p.id) : undefined;
                             return (
                               <option key={p.id} value={p.id} disabled={jaEscalado}>
                                 {p.nome}
-                                {jaEscalado ? ` — já escalado em ${outro}` : ""}
+                                {jaEscalado ? ` — já escalado em ${outro}` : aqui ? ` — em ${aqui.funcao} (troca)` : ""}
                               </option>
                             );
                           })}
