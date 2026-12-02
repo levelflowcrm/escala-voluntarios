@@ -42,7 +42,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - #118 Tela inicial: cartão do nível (ícone · nome · pontos, leva a /pontuacao) e "🙌 Você serviu N vezes neste mês" logo abaixo do cumprimento.
 
 ### Publicado em 02/12
-- #121 **Horário do time**: Projeção vê tudo 1 hora antes (SQL 65 aplicado). #117 **Tudo em ordem** (SQL 64 aplicado). #119 **Métricas fora do app**. **Cheguei no horário do time** (SQL 66).
+- #121 **Horário do time**: Projeção vê tudo 1 hora antes (SQL 65 aplicado). #117 **Tudo em ordem** (SQL 64 aplicado). #119 **Métricas fora do app**. **Cheguei no horário do time** (SQL 66). #124 **Funções opcionais**: Câmera Grua e Câmera Móvel fora da sugestão automática, escala manual (SQL 67 aplicado).
 
 ### Esperando publicação
 - Nada pendente.

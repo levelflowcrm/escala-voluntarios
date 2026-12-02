@@ -22,7 +22,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
   const antecedencia = (await antecedenciasDosTimes(supabase)).porId.get(ministerio.id) ?? 0;
 
   const [{ data: funcoes }, { data: eventosTodos }, { data: membros }, { data: dispensas }, { data: master }, { data: escaladosPeriodo }] = await Promise.all([
-    supabase.from("funcoes").select("id, nome").eq("ministerio_id", ministerio.id).eq("ativo", true).order("ordem"),
+    supabase.from("funcoes").select("id, nome, opcional").eq("ministerio_id", ministerio.id).eq("ativo", true).order("ordem"),
     supabase.from("eventos").select("id, titulo, inicio, convocacao_geral, intensivo, cor").eq("so_agenda", false).gte("inicio", inicio).lt("inicio", fim).order("inicio"),
     supabase
       .from("membros_ministerio")
@@ -105,6 +105,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
         return {
           funcaoId: f.id,
           funcao: f.nome,
+          opcional: !!f.opcional,
           pessoaId: t?.pessoa_id ?? null,
           status: t?.status ?? null,
           recusas: doEvento
