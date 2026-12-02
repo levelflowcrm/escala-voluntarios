@@ -30,6 +30,11 @@ Combinadas com o facilitador da Transmissão em 04/11/2026.
 7. Quem **recusa** libera a vaga para outra pessoa, e o histórico da recusa
    fica guardado.
 8. A escala fica em **rascunho** (só o facilitador vê) até ser **publicada**.
+9. **Função opcional** (02/12): pode ficar sem ninguém; o facilitador decide se
+   escala. Aparece como "— sem operador (opcional) —", não conta como vaga
+   aberta e fica fora da sugestão automática. Hoje: **Câmera Grua** (pode ficar
+   fixa no local sem operador) e **Câmera Móvel**, na Transmissão
+   (coluna `funcoes.opcional`).
 
 ## Sugestão automática
 

@@ -42,6 +42,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - #118 Tela inicial: cartão do nível (ícone · nome · pontos, leva a /pontuacao) e "🙌 Você serviu N vezes neste mês" logo abaixo do cumprimento.
 
 ### Esperando publicação
+- **Funções opcionais (Câmera Grua e Câmera Móvel)**: rodar `supabase/migrations/20261202000065_funcoes_opcionais.sql` no SQL Editor **antes** do merge (o código lê a coluna `funcoes.opcional`).
 - **#117 "✅ Tudo em ordem neste culto"** (Ocorrências): falta rodar `supabase/migrations/20261130000064_ocorrencias_tudo_em_ordem.sql` no Supabase (a gravação pela sessão foi barrada); depois, merge.
 - **#119 Retirar as Métricas do app**: pronto, sem SQL; aguarda "pode publicar". Código completo guardado no branch **`arquivo/metricas`** (commit `ea40eec`); banco intacto; como trazer de volta em `docs/ARQUIVO-METRICAS.md`.
 

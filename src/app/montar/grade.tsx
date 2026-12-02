@@ -20,6 +20,8 @@ export type EventoGrade = {
   vagas: {
     funcaoId: string;
     funcao: string;
+    /** Opcional: pode ficar sem ninguém (ex.: Grua fixa sem operador); fica fora da sugestão automática */
+    opcional: boolean;
     pessoaId: string | null;
     status: string | null;
     recusas: { nome: string; motivo: string | null }[];
@@ -69,7 +71,7 @@ export function Grade({
   const rascunhos = eventos.filter((e) => e.situacao === "rascunho").length;
   const vagasAbertas = eventos
     .filter((e) => !e.passado && !e.reuniao && !e.responsavel)
-    .reduce((n, e) => n + e.vagas.filter((v) => !v.pessoaId).length, 0);
+    .reduce((n, e) => n + e.vagas.filter((v) => !v.pessoaId && !v.opcional).length, 0);
   const passados = eventos.filter((e) => e.passado).length;
   const visiveis = mostrarPassados ? eventos : eventos.filter((e) => !e.passado);
 
@@ -80,7 +82,7 @@ export function Grade({
       <button
         disabled={ocupado}
         onClick={() => {
-          if (confirm(master ? "Criar automático: cria os cultos do mês e preenche as vagas vazias respeitando disponibilidade, conflitos com outros ministérios e a divisão da carga. Nada é publicado. Continuar?" : "Criar automático: preenche as vagas vazias respeitando disponibilidade, conflitos com outros ministérios e a divisão da carga. Nada é publicado. Continuar?"))
+          if (confirm(master ? "Criar automático: cria os cultos do mês e preenche as vagas vazias respeitando disponibilidade, conflitos com outros ministérios e a divisão da carga (funções opcionais, como a Grua, ficam para você escolher). Nada é publicado. Continuar?" : "Criar automático: preenche as vagas vazias respeitando disponibilidade, conflitos com outros ministérios e a divisão da carga (funções opcionais, como a Grua, ficam para você escolher). Nada é publicado. Continuar?"))
             rodar(() => criarAutomatico(ministerioId, mes));
         }}
         className={`${botao} w-full bg-violet-600 text-white`}
@@ -219,14 +221,17 @@ export function Grade({
                   return (
                     <div key={v.funcaoId}>
                       <label className="flex items-center gap-2">
-                        <span className="w-32 shrink-0 text-sm text-neutral-500">{v.funcao}</span>
+                        <span className="w-32 shrink-0 text-sm text-neutral-500">
+                          {v.funcao}
+                          {v.opcional && <span className="block text-[11px] text-neutral-400">opcional</span>}
+                        </span>
                         <select
                           disabled={ocupado || e.passado}
                           value={v.pessoaId ?? ""}
                           onChange={(ev) => rodar(() => definirTitular(ministerioId, e.id, v.funcaoId, ev.target.value || null))}
-                          className={`h-10 min-w-0 flex-1 rounded-lg border bg-transparent px-2 text-sm ${v.pessoaId ? "border-neutral-300 dark:border-neutral-700" : "border-dashed border-amber-400"}`}
+                          className={`h-10 min-w-0 flex-1 rounded-lg border bg-transparent px-2 text-sm ${v.pessoaId || v.opcional ? "border-neutral-300 dark:border-neutral-700" : "border-dashed border-amber-400"}`}
                         >
-                          <option value="">— vaga aberta —</option>
+                          <option value="">{v.opcional ? "— sem operador (opcional) —" : "— vaga aberta —"}</option>
                           {(aptos[v.funcaoId] ?? []).map((p) => {
                             const outro = e.ocupados[p.id];
                             const jaEscalado = !!outro && p.id !== v.pessoaId;

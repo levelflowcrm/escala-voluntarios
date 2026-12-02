@@ -122,8 +122,8 @@ export async function sugerir(ministerioId: string, mes: string): Promise<Result
   const { inicio, fim } = limitesMes(mes);
   const agora = new Date();
 
-  const [{ data: funcoes }, { data: eventosMes }, { data: membros }] = await Promise.all([
-    supabase.from("funcoes").select("id, nome").eq("ministerio_id", ministerioId).eq("ativo", true).order("ordem"),
+  const [{ data: todasFuncoes }, { data: eventosMes }, { data: membros }] = await Promise.all([
+    supabase.from("funcoes").select("id, nome, opcional").eq("ministerio_id", ministerioId).eq("ativo", true).order("ordem"),
     supabase
       .from("eventos")
       .select("id, inicio, intensivo, convocacao_geral")
@@ -133,7 +133,10 @@ export async function sugerir(ministerioId: string, mes: string): Promise<Result
       .order("inicio"),
     supabase.from("membros_ministerio").select("pessoa_id, pessoas!inner(nome, ativo)").eq("ministerio_id", ministerioId),
   ]);
-  if (!funcoes?.length) return { erro: "Este ministério ainda não tem funções cadastradas." };
+  if (!todasFuncoes?.length) return { erro: "Este ministério ainda não tem funções cadastradas." };
+  // Funções opcionais (ex.: Câmera Grua) ficam de fora: o facilitador escala manualmente, se quiser
+  const funcoes = todasFuncoes.filter((f) => !f.opcional).map(({ id, nome }) => ({ id, nome }));
+  if (!funcoes.length) return { erro: null, aviso: "Todas as funções deste ministério são opcionais: escale manualmente." };
 
   // Eventos que o ministério dispensou não entram na sugestão
   const { data: dispensas } = await supabase.from("eventos_dispensados").select("evento_id").eq("ministerio_id", ministerioId);
