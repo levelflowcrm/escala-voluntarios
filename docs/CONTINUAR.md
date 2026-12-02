@@ -54,7 +54,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - Proposta: detectar navegador interno (WhatsApp/Instagram) e mostrar "abrir no navegador"; registrar aparelho/navegador de cada login para diagnóstico.
 
 ### Botão "Cheguei"
-- Abre 3 h antes do início (todos os cultos). Problema encontrado: o cartão "Próximo evento" só mostra eventos que ainda não começaram, então o botão **some na hora do início** (atrasados não conseguem marcar). Correção proposta, aguardando o master.
+- Abre 3 h antes do horário do time e fecha 4 h depois. Depois do início, o cartão vira "Acontecendo agora" e fica na tela para os atrasados marcarem (PR do 02/12).
 
 ### Produção (permissão para montar a programação)
 - **William Oliveira**, **Venderson Nunes** e **Luciano Oliveira (admin master)**. William e Venderson são facilitadores do ministério "Produção" (não são administradores).
@@ -98,4 +98,4 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - Revogar tokens de teste do Supabase que tenham sobrado (https://supabase.com/dashboard/account/tokens).
 - Avisos de lint antigos em `public/sw.js` (variável `e` não usada); inofensivos.
 - Cadastro de funções e facilitadores de ministérios que ainda não têm.
-- Login que não fica salvo (respostas do master, acima). Correção do "Cheguei" para atrasados (o cartão some no horário oficial do culto).
+- Login que não fica salvo (respostas do master, acima).
