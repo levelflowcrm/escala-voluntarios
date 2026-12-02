@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { celebrar, pontosAtuais } from "@/lib/celebracao-servidor";
 import { despacharFila, MAX_POR_RODADA_CRON } from "@/lib/whatsapp";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { inicioDoTime } from "@/lib/horario-time";
 
 export async function sair() {
   const supabase = await criarClienteServidor();
@@ -49,9 +50,10 @@ export async function registrarChegada(escalaId: string, lat: number, lng: numbe
   if (!error) after(() => despacharFila()); // avisa os facilitadores por WhatsApp
   revalidatePath("/");
   if (error) return { erro: error.message };
-  // +3 só vale se chegou até a hora de início
-  const { data: e } = await supabase.from("escalas").select("chegou_em, eventos(inicio)").eq("id", escalaId).maybeSingle();
-  const inicio = (e?.eventos as unknown as { inicio: string } | null)?.inicio;
+  // +3 só vale se chegou até o horário do time (Projeção: 1 hora antes do culto)
+  const { data: e } = await supabase.from("escalas").select("chegou_em, eventos(inicio), ministerios(antecedencia_min)").eq("id", escalaId).maybeSingle();
+  const oficial = (e?.eventos as unknown as { inicio: string } | null)?.inicio;
+  const inicio = oficial && inicioDoTime(oficial, (e?.ministerios as unknown as { antecedencia_min: number | null } | null)?.antecedencia_min);
   const noHorario = !!e?.chegou_em && !!inicio && new Date(e.chegou_em).getTime() <= new Date(inicio).getTime();
   return { erro: null, celebracao: noHorario ? await celebrar(supabase, "chegada") : undefined };
 }
