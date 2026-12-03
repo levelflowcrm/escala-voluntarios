@@ -21,7 +21,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
   // Horário do time: ministérios que chegam antes (ex.: Projeção) veem o horário já adiantado
   const antecedencia = (await antecedenciasDosTimes(supabase)).porId.get(ministerio.id) ?? 0;
 
-  const [{ data: funcoes }, { data: eventosTodos }, { data: membros }, { data: dispensas }, { data: master }, { data: escaladosPeriodo }] = await Promise.all([
+  const [{ data: funcoes }, { data: eventosTodos }, { data: membros }, { data: dispensas }, { data: master }, { data: escaladosPeriodo }, { data: regraMin }] = await Promise.all([
     supabase.from("funcoes").select("id, nome, opcional").eq("ministerio_id", ministerio.id).eq("ativo", true).order("ordem"),
     supabase.from("eventos").select("id, titulo, inicio, convocacao_geral, intensivo, cor").eq("so_agenda", false).gte("inicio", inicio).lt("inicio", fim).order("inicio"),
     supabase
@@ -31,6 +31,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
     supabase.from("eventos_dispensados").select("evento_id").eq("ministerio_id", ministerio.id),
     supabase.rpc("sou_admin_master"),
     supabase.rpc("escalados_no_periodo", { p_inicio: inicio, p_fim: fim }),
+    supabase.from("ministerios").select("permite_multiplas_funcoes").eq("id", ministerio.id).maybeSingle(),
   ]);
   // Eventos que este ministério dispensou saem da escala e ficam numa lista à parte
   const idsDispensados = new Set((dispensas ?? []).map((d) => d.evento_id as string));
@@ -129,6 +130,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
       aptos={aptos}
       dispensados={dispensados}
       master={!!master}
+      trocaNaGrade={!regraMin?.permite_multiplas_funcoes}
     />
   );
 }

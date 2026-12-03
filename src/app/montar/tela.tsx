@@ -12,6 +12,7 @@ export function TelaMontar({
   aptos,
   dispensados,
   master,
+  trocaNaGrade,
 }: {
   ministerios: { id: string; nome: string }[];
   ministerio: { id: string; nome: string };
@@ -21,6 +22,7 @@ export function TelaMontar({
   aptos: Record<string, { id: string; nome: string }[]>;
   dispensados: { id: string; titulo: string; inicio: string }[];
   master: boolean;
+  trocaNaGrade: boolean;
 }) {
   const mesTexto = fmtMes.format(new Date(`${mes}-15T12:00:00-03:00`));
   const nomeMes = mesTexto.charAt(0).toUpperCase() + mesTexto.slice(1);
@@ -72,7 +74,7 @@ export function TelaMontar({
           a escala pode ser montada aqui.
         </p>
       ) : (
-        <Grade ministerioId={ministerio.id} mes={mes} eventos={grade} aptos={aptos} dispensados={dispensados} master={master} />
+        <Grade ministerioId={ministerio.id} mes={mes} eventos={grade} aptos={aptos} dispensados={dispensados} master={master} trocaNaGrade={trocaNaGrade} />
       )}
     </main>
   );

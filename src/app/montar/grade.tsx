@@ -50,6 +50,7 @@ export function Grade({
   aptos,
   dispensados,
   master,
+  trocaNaGrade,
 }: {
   ministerioId: string;
   mes: string;
@@ -57,13 +58,38 @@ export function Grade({
   aptos: Record<string, { id: string; nome: string }[]>;
   dispensados: { id: string; titulo: string; inicio: string }[];
   master: boolean;
+  /** Escolher quem já está em outra função do evento troca os dois (falso na Projeção, que permite várias funções) */
+  trocaNaGrade: boolean;
 }) {
   const [ocupado, iniciar] = useTransition();
   const [mensagem, setMensagem] = useState<{ tipo: "erro" | "ok"; texto: string } | null>(null);
   const [mostrarPassados, setMostrarPassados] = useState(false);
   const [corAberta, setCorAberta] = useState<string | null>(null);
   const [alterando, setAlterando] = useState<{ id: string; dia: string; hora: string } | null>(null);
+  // Escolhas da grade aparecem na hora; o servidor salva em segundo plano (chave: evento|função → pessoa, "" = vaga)
+  const [escolhas, setEscolhas] = useState<Record<string, string>>({});
+  const [, iniciarEscolha] = useTransition();
   const horaFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+  const escolher = (e: EventoGrade, funcaoId: string, pessoaId: string) => {
+    const chave = `${e.id}|${funcaoId}`;
+    const valor = (f: string) => escolhas[`${e.id}|${f}`] ?? e.vagas.find((v) => v.funcaoId === f)?.pessoaId ?? "";
+    const novas: Record<string, string> = { [chave]: pessoaId };
+    // Troca: se a pessoa estava em outra função do evento, quem estava aqui vai para lá (o servidor confirma)
+    const deOnde = pessoaId && trocaNaGrade ? e.vagas.find((v) => v.funcaoId !== funcaoId && valor(v.funcaoId) === pessoaId) : undefined;
+    if (deOnde) novas[`${e.id}|${deOnde.funcaoId}`] = valor(funcaoId);
+    setEscolhas((atual) => ({ ...atual, ...novas }));
+    iniciarEscolha(async () => {
+      const r = await definirTitular(ministerioId, e.id, funcaoId, pessoaId || null);
+      setMensagem(r.erro ? { tipo: "erro", texto: r.erro } : r.aviso ? { tipo: "ok", texto: r.aviso } : null);
+      // Depois de salvo, a grade volta a mostrar o que veio do servidor
+      setEscolhas((atual) => {
+        const resto = { ...atual };
+        for (const k of Object.keys(novas)) if (resto[k] === novas[k]) delete resto[k];
+        return resto;
+      });
+    });
+  };
 
   const rodar = (acao: () => Promise<{ erro: string | null; aviso?: string }>) =>
     iniciar(async () => {
@@ -220,7 +246,10 @@ export function Grade({
             ) : (
               <div className="flex flex-col gap-2">
                 {e.vagas.map((v) => {
-                  const sim = v.status ? SIMBOLO[v.status] : null;
+                  const chave = `${e.id}|${v.funcaoId}`;
+                  const escolhido = escolhas[chave] ?? v.pessoaId ?? "";
+                  const salvando = chave in escolhas;
+                  const sim = salvando ? null : v.status ? SIMBOLO[v.status] : null;
                   return (
                     <div key={v.funcaoId}>
                       <label className="flex items-center gap-2">
@@ -230,24 +259,26 @@ export function Grade({
                         </span>
                         <select
                           disabled={ocupado || e.passado}
-                          value={v.pessoaId ?? ""}
-                          onChange={(ev) => rodar(() => definirTitular(ministerioId, e.id, v.funcaoId, ev.target.value || null))}
-                          className={`h-10 min-w-0 flex-1 rounded-lg border bg-transparent px-2 text-sm ${v.pessoaId || v.opcional ? "border-neutral-300 dark:border-neutral-700" : "border-dashed border-amber-400"}`}
+                          value={escolhido}
+                          onChange={(ev) => escolher(e, v.funcaoId, ev.target.value)}
+                          className={`h-10 min-w-0 flex-1 rounded-lg border bg-transparent px-2 text-sm ${escolhido || v.opcional ? "border-neutral-300 dark:border-neutral-700" : "border-dashed border-amber-400"}`}
                         >
                           <option value="">{v.opcional ? "— sem operador (opcional) —" : "— vaga aberta —"}</option>
                           {(aptos[v.funcaoId] ?? []).map((p) => {
                             const outro = e.ocupados[p.id];
                             const jaEscalado = !!outro && p.id !== v.pessoaId;
+                            // Já está em outra função deste ministério no mesmo evento: escolher aqui troca os dois
+                            const aqui = trocaNaGrade && p.id !== v.pessoaId ? e.vagas.find((o) => o.funcaoId !== v.funcaoId && o.pessoaId === p.id) : undefined;
                             return (
                               <option key={p.id} value={p.id} disabled={jaEscalado}>
                                 {p.nome}
-                                {jaEscalado ? ` — já escalado em ${outro}` : ""}
+                                {jaEscalado ? ` — já escalado em ${outro}` : aqui ? ` — em ${aqui.funcao} (troca)` : ""}
                               </option>
                             );
                           })}
                         </select>
-                        <span title={sim?.t} className={`w-5 text-center ${sim?.c ?? ""}`}>
-                          {sim?.s}
+                        <span title={salvando ? "Salvando..." : sim?.t} className={`w-5 text-center ${salvando ? "animate-pulse text-violet-500" : sim?.c ?? ""}`}>
+                          {salvando ? "•" : sim?.s}
                         </span>
                       </label>
                       {v.recusas.map((r, i) => (
