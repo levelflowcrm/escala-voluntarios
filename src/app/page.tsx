@@ -99,7 +99,7 @@ export default async function Inicio() {
     .order("prazo");
   const escalasAbertas = ((abertas ?? []) as unknown as { mes: string; prazo: string; ministerios: { nome: string } }[]).map((a) => ({
     ministerio: a.ministerios.nome,
-    mes: fmtMes.format(new Date(`${a.mes}-15T12:00:00-03:00`)),
+    mes: fmtMes.format(new Date(`${a.mes}-15T12:00:00-03:00`)).replace(/ de \d{4}$/, ""), // "dezembro"
     prazo: a.prazo,
   }));
 
