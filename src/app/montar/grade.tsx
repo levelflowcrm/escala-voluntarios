@@ -27,6 +27,8 @@ export type EventoGrade = {
     opcional: boolean;
     pessoaId: string | null;
     status: string | null;
+    /** o próprio voluntário escolheu este dia (escala aberta) */
+    escolhida: boolean;
     recusas: { nome: string; motivo: string | null }[];
   }[];
   extras: { nome: string; papel: string; funcao: string }[];
@@ -281,6 +283,9 @@ export function Grade({
                           {salvando ? "•" : sim?.s}
                         </span>
                       </label>
+                      {v.escolhida && !salvando && escolhido === v.pessoaId && (
+                        <p className="mt-0.5 pl-34 text-xs text-violet-600 dark:text-violet-300">🙋 Escolhido pelo voluntário na escala aberta</p>
+                      )}
                       {v.recusas.map((r, i) => (
                         <p key={i} className="mt-0.5 pl-34 text-xs text-red-600">
                           {r.nome} não pode{r.motivo ? `: ${r.motivo}` : ""}

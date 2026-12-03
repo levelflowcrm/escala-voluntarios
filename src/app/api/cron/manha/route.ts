@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Rotina das 7h30 (Vercel Cron, 10:30 UTC): garante os cultos fixos dos próximos 3 meses, publica e avisa os repertórios programados para hoje,
- * enfileira o parabéns de quem faz aniversário hoje e envia a fila. Protegida por CRON_SECRET.
+ * enfileira o parabéns de quem faz aniversário hoje, os avisos da escala aberta e envia a fila. Protegida por CRON_SECRET.
  */
 export async function GET(req: Request) {
   const segredo = process.env.CRON_SECRET;
@@ -23,6 +23,8 @@ export async function GET(req: Request) {
   const { data: repertorios, error } = await db.rpc("enviar_repertorios_programados");
   // Falha no aniversário não impede o envio da fila
   const { data: aniversarios } = await db.rpc("enfileirar_aniversarios");
+  // Escala aberta: lembrete na véspera do prazo e resumo ao facilitador depois do prazo
+  const { data: escalasAbertas } = await db.rpc("avisos_escalas_abertas");
   const r = await despacharFila(MAX_POR_RODADA_CRON, ORCAMENTO_CRON_MS);
-  return NextResponse.json({ ok: !error, cultos: cultos ?? 0, repertorios: repertorios ?? 0, aniversarios: aniversarios ?? 0, enviados: r.enviados, ...(r.motivo ? { motivo: r.motivo } : {}) });
+  return NextResponse.json({ ok: !error, cultos: cultos ?? 0, repertorios: repertorios ?? 0, aniversarios: aniversarios ?? 0, escalasAbertas: escalasAbertas ?? 0, enviados: r.enviados, ...(r.motivo ? { motivo: r.motivo } : {}) });
 }

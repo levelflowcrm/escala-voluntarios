@@ -26,7 +26,7 @@ describe("montarMensagemPush", () => {
   });
 
   it("cobre exatamente os seis avisos do nível 1", () => {
-    expect([...TIPOS_PUSH].sort()).toEqual(["chegada", "lembrete", "ocorrencia", "programacao", "publicada", "troca", "vaga_aberta"]);
+    expect([...TIPOS_PUSH].sort()).toEqual(["chegada", "escala_aberta", "escala_aberta_fim", "lembrete", "ocorrencia", "programacao", "publicada", "troca", "vaga_aberta"]);
   });
 });
 

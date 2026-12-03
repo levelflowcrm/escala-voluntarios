@@ -46,7 +46,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - #121 **Horário do time**: Projeção vê tudo 1 hora antes (SQL 65 aplicado). #117 **Tudo em ordem** (SQL 64 aplicado). #119 **Métricas fora do app**. **Cheguei no horário do time** (SQL 66). #124 **Funções opcionais**: Câmera Grua e Câmera Móvel fora da sugestão automática, escala manual (SQL 67 aplicado).
 
 ### Esperando publicação
-- Nada pendente.
+- **Escala aberta** (cada voluntário escolhe seus dias): falta rodar `supabase/migrations/20261203000068_escala_aberta.sql` **antes** do merge.
 
 ### Investigação aberta: login que não fica salvo
 - Supabase sem limite de sessão (sem timebox/inatividade) e cookie do app de 400 dias: o servidor não derruba ninguém.
@@ -72,6 +72,7 @@ Resumo para retomar o projeto numa nova sessão. O app se chama **Mais Conectado
 - **Compromissos do time** (`/compromissos`): facilitador marca reunião on-line/presencial, ensaio, confraternização ou treinamento só para o próprio ministério; fora do calendário oficial; aparecem em **amarelo suave** (faixa amarela à esquerda).
 - **Métricas**: só nos cultos oficiais; **saindo do app** com o #119 (guardadas no branch `arquivo/metricas`, ver `docs/ARQUIVO-METRICAS.md`).
 - **Horário do time**: Projeção vê todos os horários 1 hora antes (`ministerios.antecedencia_min = 60`), inclusive a janela e a pontualidade do Cheguei; agenda geral, programação e repertório ficam no oficial.
+- **Escala aberta** (`/escolher`): o facilitador abre o mês no Montar escala (prazo e limite de dias); o time escolhe os dias; lembrete na véspera do prazo e resumo ao facilitador depois.
 - **Agenda** (`/agenda`): por mês, cultos fixos automáticos 3 meses à frente, "+ Adicionar evento em [mês]" para o master.
 - **Ocorrências — Tudo em ordem** (#117): botão de um toque, sem aviso ao facilitador, uma vez por culto.
 - **Programação do culto** (`/programacao`, após o #109): só quem tem a permissão **Produção** monta e publica (William, Venderson e o master; o master liga/desliga em Permissões). Momentos com emoji (16 opções), nome, responsável e duração (botões − e + de 1 em 1); horários calculados a partir do início do evento. Publicar avisa os escalados do evento por WhatsApp e push. Visual no estilo da arte da Produção (fundo escuro e dourado); emojis em círculo **só com borda dourada** (decisão do master: mais sutil).

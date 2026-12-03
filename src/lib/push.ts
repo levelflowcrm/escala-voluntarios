@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { emSilencio } from "./whatsapp";
 
 /** Avisos do nível 1 (docs/AVISOS.md): os mesmos da fila do WhatsApp que também saem por push. */
-export const TIPOS_PUSH = ["publicada", "lembrete", "vaga_aberta", "troca", "chegada", "ocorrencia", "programacao"] as const;
+export const TIPOS_PUSH = ["publicada", "lembrete", "vaga_aberta", "troca", "chegada", "ocorrencia", "programacao", "escala_aberta", "escala_aberta_fim"] as const;
 export type TipoPush = (typeof TIPOS_PUSH)[number];
 
 const DESTINOS: Record<TipoPush, { titulo: string; url: string }> = {
@@ -14,6 +14,8 @@ const DESTINOS: Record<TipoPush, { titulo: string; url: string }> = {
   chegada: { titulo: "Chegou ao culto", url: "/" },
   ocorrencia: { titulo: "Nova ocorrência", url: "/ocorrencias" },
   programacao: { titulo: "Programação do culto", url: "/programacao" },
+  escala_aberta: { titulo: "Escala aberta: escolha seus dias", url: "/escolher" },
+  escala_aberta_fim: { titulo: "Escala aberta encerrada", url: "/montar" },
 };
 
 /** Avisos que ficam na tabela notificacoes (sino do app): só push, sem WhatsApp. */

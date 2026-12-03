@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { fmtMes, somarMes } from "@/lib/datas";
+import { EscalaAberta, type SituacaoEscalaAberta } from "./escala-aberta";
 import { Grade, type EventoGrade } from "./grade";
 
 /** Parte visual de Montar escala. */
@@ -13,6 +14,7 @@ export function TelaMontar({
   dispensados,
   master,
   trocaNaGrade,
+  escalaAberta,
 }: {
   ministerios: { id: string; nome: string }[];
   ministerio: { id: string; nome: string };
@@ -23,6 +25,7 @@ export function TelaMontar({
   dispensados: { id: string; titulo: string; inicio: string }[];
   master: boolean;
   trocaNaGrade: boolean;
+  escalaAberta: SituacaoEscalaAberta;
 }) {
   const mesTexto = fmtMes.format(new Date(`${mes}-15T12:00:00-03:00`));
   const nomeMes = mesTexto.charAt(0).toUpperCase() + mesTexto.slice(1);
@@ -74,7 +77,10 @@ export function TelaMontar({
           a escala pode ser montada aqui.
         </p>
       ) : (
-        <Grade ministerioId={ministerio.id} mes={mes} eventos={grade} aptos={aptos} dispensados={dispensados} master={master} trocaNaGrade={trocaNaGrade} />
+        <>
+          <EscalaAberta ministerioId={ministerio.id} ministerio={ministerio.nome} mes={mes} nomeMes={nomeMes} dados={escalaAberta} />
+          <Grade ministerioId={ministerio.id} mes={mes} eventos={grade} aptos={aptos} dispensados={dispensados} master={master} trocaNaGrade={trocaNaGrade} />
+        </>
       )}
     </main>
   );

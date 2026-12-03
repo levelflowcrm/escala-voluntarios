@@ -74,6 +74,7 @@ export function TelaInicio({
   serviHoje = false,
   compromissos = [],
   avisoDisponibilidade = null,
+  escalasAbertas = [],
 }: {
   nome: string;
   coordenador: boolean;
@@ -100,6 +101,8 @@ export function TelaInicio({
   compromissos?: { id: string; tipo: string; inicio: string; local: string | null; ministerio: string }[];
   pontuacao?: { pontos: number; nivel: string } | null;
   avisoDisponibilidade?: string | null;
+  /** escalas abertas dos meus ministérios: cada voluntário escolhe seus dias */
+  escalasAbertas?: { ministerio: string; mes: string; prazo: string }[];
 }) {
   const aguardando = proximas.filter((e) => e.status === "pendente").length;
   const proximo = emAndamento ?? proximas.find((e) => e.status !== "recusado");
@@ -201,6 +204,23 @@ export function TelaInicio({
           ⚠️ {ocorrenciasAbertas === 1 ? "1 ocorrência aberta" : `${ocorrenciasAbertas} ocorrências abertas`} do time. <span className="underline">Ver e responder</span>
         </Link>
       )}
+
+      {escalasAbertas.map((e) => (
+        <Link
+          key={`${e.ministerio}-${e.mes}`}
+          href="/escolher"
+          className="flex items-center gap-3 rounded-2xl border border-violet-300 bg-violet-50 px-4 py-3 dark:border-violet-800 dark:bg-violet-950/40"
+        >
+          <span aria-hidden className="text-2xl">🙋</span>
+          <span className="flex-1 text-sm">
+            <strong>Escala aberta · {e.ministerio}</strong>
+            <span className="block text-neutral-600 dark:text-neutral-300">
+              Escolha seus dias de {e.mes} até {e.prazo.slice(8, 10)}/{e.prazo.slice(5, 7)}
+            </span>
+          </span>
+          <span className="rounded-full bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white">Escolher</span>
+        </Link>
+      ))}
 
       {avisoDisponibilidade && (
         <Link href="/disponibilidade" className="flex items-center gap-2 rounded-xl border border-neutral-200 px-4 py-3 text-sm dark:border-neutral-800">
