@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { calcularPendencias, type EscalaPend } from "@/lib/pendencias";
 import { proximosAniversarios } from "@/lib/aniversarios";
-import { diaNoFuso, limitesMes, mesAtual } from "@/lib/datas";
+import { diaNoFuso, fmtMes, limitesMes, mesAtual } from "@/lib/datas";
 import { agruparTime, type LinhaTime } from "@/lib/time-de-hoje";
 import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
 import { situacaoChegada } from "@/lib/chegada";
@@ -87,6 +87,21 @@ export default async function Inicio() {
       mensagensNovas = count ?? 0;
     }
   }
+
+  // Escala aberta: meses em que meus ministérios estão deixando cada um escolher os dias
+  const { data: meusTimes } = await supabase.from("membros_ministerio").select("ministerio_id").eq("pessoa_id", pessoaId);
+  const { data: abertas } = await supabase
+    .from("escalas_abertas")
+    .select("mes, prazo, ministerios!inner(nome)")
+    .is("encerrada_em", null)
+    .gte("prazo", hojeBr)
+    .in("ministerio_id", (meusTimes ?? []).map((m) => m.ministerio_id as string))
+    .order("prazo");
+  const escalasAbertas = ((abertas ?? []) as unknown as { mes: string; prazo: string; ministerios: { nome: string } }[]).map((a) => ({
+    ministerio: a.ministerios.nome,
+    mes: fmtMes.format(new Date(`${a.mes}-15T12:00:00-03:00`)).replace(/ de \d{4}$/, ""), // "dezembro"
+    prazo: a.prazo,
+  }));
 
   // Quantas vezes servi neste mês (confirmadas, já realizadas ou não).
   const { inicio: iniMes, fim: fimMes } = limitesMes(mesAtual());
@@ -229,6 +244,7 @@ export default async function Inicio() {
       emAndamento={emAndamento}
       historico={historico}
       avisoDisponibilidade={avisoDisponibilidade}
+      escalasAbertas={escalasAbertas}
       novosComunicados={(novos ?? 0) + chegadasNovas + (avisosNaoLidos ?? 0)}
       mensagensNovas={mensagensNovas}
       servidasNoMes={servidasNoMes}

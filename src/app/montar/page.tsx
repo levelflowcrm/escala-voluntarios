@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { limitesMes, mesAtual, mesValido } from "@/lib/datas";
+import { diaNoFuso, limitesMes, mesAtual, mesValido } from "@/lib/datas";
 import { ministeriosQueCoordeno } from "@/lib/ministerios";
 import { antecedenciasDosTimes, inicioDoTime } from "@/lib/horario-time";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -40,14 +40,15 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
   const eventoIds = (eventos ?? []).map((e) => e.id);
   const funcaoIds = (funcoes ?? []).map((f) => f.id);
 
-  const [{ data: escalas }, { data: situacoes }, { data: habs }] = await Promise.all([
+  const [{ data: escalas }, { data: situacoes }, { data: habs }, { data: aberta }] = await Promise.all([
     supabase
       .from("escalas")
-      .select("id, evento_id, funcao_id, pessoa_id, papel, status, motivo, pessoas(nome), funcoes(nome)")
+      .select("id, evento_id, funcao_id, pessoa_id, papel, status, motivo, escolhida, pessoas(nome), funcoes(nome)")
       .eq("ministerio_id", ministerio.id)
       .in("evento_id", eventoIds),
     supabase.from("escalas_ministerio").select("evento_id, publicada").eq("ministerio_id", ministerio.id).in("evento_id", eventoIds),
     supabase.from("habilitacoes").select("pessoa_id, funcao_id").eq("nivel", "apto").in("funcao_id", funcaoIds),
+    supabase.from("escalas_abertas").select("prazo, max_por_pessoa, encerrada_em").eq("ministerio_id", ministerio.id).eq("mes", mes).maybeSingle(),
   ]);
 
   const nomes = new Map(
@@ -72,6 +73,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
     papel: string;
     status: string;
     motivo: string | null;
+    escolhida: boolean;
     pessoas: { nome: string } | null;
     funcoes: { nome: string } | null;
   };
@@ -109,6 +111,7 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
           opcional: !!f.opcional,
           pessoaId: t?.pessoa_id ?? null,
           status: t?.status ?? null,
+          escolhida: !!t?.escolhida,
           recusas: doEvento
             .filter((x) => x.funcao_id === f.id && x.status === "recusado")
             .map((x) => ({ nome: x.pessoas?.nome ?? "", motivo: x.motivo })),
@@ -120,8 +123,30 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
     };
   });
 
+  // Escala aberta: situação do mês e prazo sugerido (5 dias, sem passar da véspera do primeiro culto)
+  const hoje = diaNoFuso(new Date());
+  const futuros = grade.filter((e) => !e.passado && !e.reuniao);
+  const naoOpcionais = new Set((funcoes ?? []).filter((f) => !f.opcional).map((f) => f.id));
+  const vagasDoMes = futuros.flatMap((e) => (e.responsavel ? [] : e.vagas.filter((v) => naoOpcionais.has(v.funcaoId))));
+  const primeiro = futuros[0] ? diaNoFuso(new Date(futuros[0].inicioOficial)) : null;
+  const emCinco = diaNoFuso(new Date(Date.now() + 5 * 86_400_000));
+  const vespera = primeiro ? diaNoFuso(new Date(new Date(`${primeiro}T12:00:00-03:00`).getTime() - 86_400_000)) : emCinco;
+  const candidato = emCinco < vespera ? emCinco : vespera;
+  const prazoPadrao = candidato < hoje ? hoje : candidato;
+  const escalaAberta = {
+    situacao: (!aberta ? "fechada" : aberta.encerrada_em || aberta.prazo < hoje ? "encerrada" : "aberta") as "fechada" | "aberta" | "encerrada",
+    prazo: aberta?.prazo ?? null,
+    maxPorPessoa: aberta?.max_por_pessoa ?? null,
+    prazoPadrao,
+    hoje,
+    cultosFuturos: futuros.length,
+    escolhidas: vagasDoMes.filter((v) => v.pessoaId && v.escolhida).length,
+    vazias: vagasDoMes.filter((v) => !v.pessoaId).length,
+  };
+
   return (
     <TelaMontar
+      escalaAberta={escalaAberta}
       ministerios={ministerios}
       ministerio={ministerio}
       mes={mes}

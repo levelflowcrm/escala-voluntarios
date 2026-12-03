@@ -397,3 +397,31 @@ export async function criarAutomatico(ministerioId: string, mes: string): Promis
     aviso: `${cultos.aviso ?? ""} ${escala.aviso ?? ""} A escala está em rascunho: revise e toque em Publicar.`.trim(),
   };
 }
+
+/** Escala aberta: publica os cultos do mês com as vagas livres e avisa o time para cada um escolher seus dias. */
+export async function abrirEscala(ministerioId: string, mes: string, prazo: string, maxPorPessoa: number | null): Promise<Resultado> {
+  if (!mesValido(mes)) return { erro: "Mês inválido" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(prazo)) return { erro: "Escolha até quando o time pode escolher" };
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("abrir_escala", {
+    p_ministerio: ministerioId,
+    p_mes: mes,
+    p_prazo: prazo,
+    p_max: maxPorPessoa,
+  });
+  revalidatePath("/montar");
+  revalidatePath("/");
+  if (error) return { erro: traduzirErro(error) };
+  after(() => despacharFila()); // avisa o time por WhatsApp e no celular
+  return { erro: null, aviso: `Escala aberta! ${data} cultos liberados e o time foi avisado para escolher os dias.` };
+}
+
+/** Encerra a escala aberta antes do prazo (as escolhas feitas continuam valendo). */
+export async function encerrarEscala(ministerioId: string, mes: string): Promise<Resultado> {
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("encerrar_escala", { p_ministerio: ministerioId, p_mes: mes });
+  revalidatePath("/montar");
+  revalidatePath("/");
+  if (error) return { erro: traduzirErro(error) };
+  return { erro: null, aviso: "Escala aberta encerrada. Complete as vagas vazias manualmente ou com “Sugerir”." };
+}
