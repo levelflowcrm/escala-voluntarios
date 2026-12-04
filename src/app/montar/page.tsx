@@ -134,7 +134,9 @@ export default async function Montar({ searchParams }: { searchParams: Promise<{
   const candidato = emCinco < vespera ? emCinco : vespera;
   const prazoPadrao = candidato < hoje ? hoje : candidato;
   const escalaAberta = {
-    situacao: (!aberta ? "fechada" : aberta.encerrada_em || aberta.prazo < hoje ? "encerrada" : "aberta") as "fechada" | "aberta" | "encerrada",
+    // Depois do prazo a escala segue aberta: as vagas vazias continuam para o time até o facilitador preencher ou encerrar
+    situacao: (!aberta ? "fechada" : aberta.encerrada_em ? "encerrada" : "aberta") as "fechada" | "aberta" | "encerrada",
+    prazoPassou: !!aberta && aberta.prazo < hoje,
     prazo: aberta?.prazo ?? null,
     maxPorPessoa: aberta?.max_por_pessoa ?? null,
     prazoPadrao,

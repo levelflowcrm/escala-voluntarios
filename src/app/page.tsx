@@ -92,16 +92,27 @@ export default async function Inicio() {
   const { data: meusTimes } = await supabase.from("membros_ministerio").select("ministerio_id").eq("pessoa_id", pessoaId);
   const { data: abertas } = await supabase
     .from("escalas_abertas")
-    .select("mes, prazo, ministerios!inner(nome)")
+    .select("ministerio_id, mes, prazo, ministerios!inner(nome)")
     .is("encerrada_em", null)
-    .gte("prazo", hojeBr)
+    .gte("mes", mesAtual())
     .in("ministerio_id", (meusTimes ?? []).map((m) => m.ministerio_id as string))
     .order("prazo");
-  const escalasAbertas = ((abertas ?? []) as unknown as { mes: string; prazo: string; ministerios: { nome: string } }[]).map((a) => ({
-    ministerio: a.ministerios.nome,
-    mes: fmtMes.format(new Date(`${a.mes}-15T12:00:00-03:00`)).replace(/ de \d{4}$/, ""), // "dezembro"
-    prazo: a.prazo,
-  }));
+  const listaAbertas = (abertas ?? []) as unknown as { ministerio_id: string; mes: string; prazo: string; ministerios: { nome: string } }[];
+  // Depois do prazo, as vagas que sobraram seguem abertas: o cartão só aparece se ainda houver vaga para mim
+  const livresParaMim = new Set<string>();
+  if (listaAbertas.some((a) => a.prazo < hojeBr)) {
+    const { data: dias } = await supabase.rpc("dias_para_escolher");
+    for (const d of (dias ?? []) as { ministerio_id: string; mes: string; ocupante: string | null; apto: boolean; disponivel: boolean }[])
+      if (!d.ocupante && d.apto && d.disponivel) livresParaMim.add(`${d.ministerio_id}|${d.mes}`);
+  }
+  const escalasAbertas = listaAbertas
+    .filter((a) => a.prazo >= hojeBr || livresParaMim.has(`${a.ministerio_id}|${a.mes}`))
+    .map((a) => ({
+      ministerio: a.ministerios.nome,
+      mes: fmtMes.format(new Date(`${a.mes}-15T12:00:00-03:00`)).replace(/ de \d{4}$/, ""), // "dezembro"
+      prazo: a.prazo,
+      prazoPassou: a.prazo < hojeBr,
+    }));
 
   // Quantas vezes servi neste mês (confirmadas, já realizadas ou não).
   const { inicio: iniMes, fim: fimMes } = limitesMes(mesAtual());
