@@ -122,7 +122,29 @@ begin
   perform avisos_escalas_abertas();
   select texto into txt from fila_whatsapp where tipo = 'escala_aberta_fim' and pessoa_id = coord;
   if txt is null or txt not like '%1 vaga escolhida%' then raise exception 'FALHOU: resumo ao facilitador: %', txt; end if;
-  if (select encerrada_em from escalas_abertas where ministerio_id = tm and mes = v_mes) is null then raise exception 'FALHOU: não encerrou depois do prazo'; end if;
+  if txt not like '%continuam abertas%' then raise exception 'FALHOU: resumo deveria dizer que as vagas seguem abertas: %', txt; end if;
+  if (select encerrada_em from escalas_abertas where ministerio_id = tm and mes = v_mes) is not null then raise exception 'FALHOU: encerrou sozinha depois do prazo'; end if;
+  -- Resumo vai uma vez só
+  delete from fila_whatsapp;
+  perform avisos_escalas_abertas();
+  if exists (select 1 from fila_whatsapp where tipo = 'escala_aberta_fim') then raise exception 'FALHOU: repetiu o resumo'; end if;
+
+  -- Depois do prazo: a vaga vazia continua aberta (B escolhe), mas A não desiste mais
+  perform set_config('request.jwt.claim.sub', ub::text, true);
+  if not exists (select 1 from dias_para_escolher() where evento_id = ev1 and funcao_id = f and ocupante is null) then
+    raise exception 'FALHOU: vaga vazia sumiu depois do prazo';
+  end if;
+  perform escolher_dia(ev1, f);
+  perform set_config('request.jwt.claim.sub', ua::text, true);
+  begin
+    perform desistir_dia(esc);
+    raise exception 'FALHOU: desistiu depois do prazo';
+  exception when raise_exception then if sqlerrm like 'FALHOU%' then raise; end if;
+  end;
+  -- Vaga preenchida some da lista de vagas livres
+  if exists (select 1 from dias_para_escolher() where evento_id = ev1 and funcao_id = f and ocupante is null) then
+    raise exception 'FALHOU: vaga preenchida continua livre';
+  end if;
 
   perform set_config('request.jwt.claim.sub', '', true);
   delete from escalas where evento_id in (ev1, ev2);

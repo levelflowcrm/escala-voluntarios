@@ -9,7 +9,7 @@ import { desistirDia, escolherDia } from "./acoes";
 const diaSemana = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", weekday: "long" });
 const prazoTexto = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)} (${diaSemana.format(new Date(`${d}T12:00:00Z`)).replace(/-feira$/, "")})`;
 
-function Culto({ g, c, rodar, ocupado }: { g: GrupoEscolha; c: CultoEscolha; rodar: (f: () => Promise<{ erro: string | null }>) => void; ocupado: boolean }) {
+function Culto({ g, c, rodar, ocupado, prazoPassou }: { g: GrupoEscolha; c: CultoEscolha; rodar: (f: () => Promise<{ erro: string | null }>) => void; ocupado: boolean; prazoPassou: boolean }) {
   const meu = c.vagas.some((v) => v.minhaEscala);
   const livresParaMim = c.vagas.filter((v) => !v.ocupante && v.apto);
   const podeMais = podeEscolherMais(g, c);
@@ -26,12 +26,12 @@ function Culto({ g, c, rodar, ocupado }: { g: GrupoEscolha; c: CultoEscolha; rod
             return (
               <li key={v.funcaoId} className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">✓ Você · {v.funcao}</span>
-                {v.escolhida ? (
+                {v.escolhida && !prazoPassou ? (
                   <button disabled={ocupado} onClick={() => rodar(() => desistirDia(v.minhaEscala!))} className="text-sm text-neutral-500 underline disabled:opacity-50">
                     Desistir
                   </button>
                 ) : (
-                  <span className="text-xs text-neutral-500">definido pelo facilitador</span>
+                  <span className="text-xs text-neutral-500">{v.escolhida ? "confirmado" : "definido pelo facilitador"}</span>
                 )}
               </li>
             );
@@ -62,7 +62,7 @@ function Culto({ g, c, rodar, ocupado }: { g: GrupoEscolha; c: CultoEscolha; rod
   );
 }
 
-export function TelaEscolher({ grupos }: { grupos: GrupoEscolha[] }) {
+export function TelaEscolher({ grupos, hoje }: { grupos: GrupoEscolha[]; hoje: string }) {
   const [ocupado, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const rodar = (f: () => Promise<{ erro: string | null }>) =>
@@ -86,7 +86,9 @@ export function TelaEscolher({ grupos }: { grupos: GrupoEscolha[] }) {
             <p className="text-lg font-semibold">
               {g.ministerio} · {primeiraMaiuscula(fmtMes.format(new Date(`${g.mes}-15T12:00:00-03:00`)))}
             </p>
-            <p className="text-sm text-violet-100">Escolha até {prazoTexto(g.prazo)}</p>
+            <p className="text-sm text-violet-100">
+              {g.prazo < hoje ? `O prazo terminou em ${prazoTexto(g.prazo)}, mas as vagas que sobraram continuam abertas` : `Escolha até ${prazoTexto(g.prazo)}`}
+            </p>
             <p className="mt-2 rounded-lg bg-white/15 px-3 py-1.5 text-sm">
               {g.maxPorPessoa
                 ? `Você escolheu ${g.escolhidos} de ${g.maxPorPessoa} ${g.maxPorPessoa === 1 ? "dia" : "dias"}`
@@ -94,7 +96,7 @@ export function TelaEscolher({ grupos }: { grupos: GrupoEscolha[] }) {
             </p>
           </div>
           {g.cultos.map((c) => (
-            <Culto key={c.eventoId} g={g} c={c} rodar={rodar} ocupado={ocupado} />
+            <Culto key={c.eventoId} g={g} c={c} rodar={rodar} ocupado={ocupado} prazoPassou={g.prazo < hoje} />
           ))}
         </section>
       ))}

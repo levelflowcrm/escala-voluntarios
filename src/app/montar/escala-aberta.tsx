@@ -6,6 +6,8 @@ import { abrirEscala, encerrarEscala } from "./acoes";
 export type SituacaoEscalaAberta = {
   situacao: "fechada" | "aberta" | "encerrada";
   prazo: string | null;
+  /** o prazo já passou, mas as vagas vazias continuam abertas para o time */
+  prazoPassou?: boolean;
   maxPorPessoa: number | null;
   prazoPadrao: string;
   hoje: string;
@@ -42,11 +44,15 @@ export function EscalaAberta({ ministerioId, ministerio, mes, nomeMes, dados }: 
             <div>
               <p className="font-medium">🙋 Escala aberta · {nomeMes}</p>
               <p className="text-sm text-neutral-600 dark:text-neutral-300">
-                O time escolhe os dias até <strong>{dataCurta(dados.prazo!)}</strong>
+                {dados.prazoPassou ? (
+                  <>Prazo terminou em <strong>{dataCurta(dados.prazo!)}</strong>. As vagas vazias continuam abertas para o time até você preencher</>
+                ) : (
+                  <>O time escolhe os dias até <strong>{dataCurta(dados.prazo!)}</strong></>
+                )}
                 {dados.maxPorPessoa ? ` · até ${dados.maxPorPessoa} ${dados.maxPorPessoa === 1 ? "dia" : "dias"} por pessoa` : " · sem limite de dias"}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white">Aberta</span>
+            <span className="shrink-0 rounded-full bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white">{dados.prazoPassou ? "Vagas abertas" : "Aberta"}</span>
           </div>
           <p className="text-sm">
             <strong>{dados.escolhidas}</strong> de {total} vagas já escolhidas pelo time · <strong>{dados.vazias}</strong> vazias
@@ -58,11 +64,11 @@ export function EscalaAberta({ ministerioId, ministerio, mes, nomeMes, dados }: 
             <button
               disabled={pendente}
               onClick={() => {
-                if (confirm("Encerrar a escala aberta agora? Quem já escolheu continua escalado; ninguém escolhe mais.")) rodar(() => encerrarEscala(ministerioId, mes));
+                if (confirm("Encerrar a escala aberta agora? Quem já escolheu continua escalado; as vagas vazias deixam de aparecer para o time e ficam para você preencher.")) rodar(() => encerrarEscala(ministerioId, mes));
               }}
               className="h-10 rounded-lg border border-neutral-300 px-3 text-sm disabled:opacity-50 dark:border-neutral-700"
             >
-              Encerrar agora
+              {dados.prazoPassou ? "Fechar as vagas para o time" : "Encerrar agora"}
             </button>
           </div>
         </>
@@ -105,7 +111,7 @@ export function EscalaAberta({ ministerioId, ministerio, mes, nomeMes, dados }: 
           </label>
           <p className="text-xs text-neutral-500">
             Os cultos de {nomeMes} ficam publicados com as vagas livres. Quem é apto na {ministerio} recebe aviso no WhatsApp e no app; na véspera do prazo,
-            quem ainda não escolheu recebe um lembrete. Depois do prazo, você recebe o resumo para completar as vagas vazias.
+            quem ainda não escolheu recebe um lembrete. Depois do prazo, você recebe o resumo, e as vagas vazias continuam abertas para o time até você preencher.
           </p>
           <div className="flex gap-2">
             <button

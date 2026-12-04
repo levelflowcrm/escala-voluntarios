@@ -102,7 +102,7 @@ export function TelaInicio({
   pontuacao?: { pontos: number; nivel: string } | null;
   avisoDisponibilidade?: string | null;
   /** escalas abertas dos meus ministérios: cada voluntário escolhe seus dias */
-  escalasAbertas?: { ministerio: string; mes: string; prazo: string }[];
+  escalasAbertas?: { ministerio: string; mes: string; prazo: string; prazoPassou?: boolean }[];
 }) {
   const aguardando = proximas.filter((e) => e.status === "pendente").length;
   const proximo = emAndamento ?? proximas.find((e) => e.status !== "recusado");
@@ -215,7 +215,9 @@ export function TelaInicio({
           <span className="flex-1 text-sm">
             <strong>Escala aberta · {e.ministerio}</strong>
             <span className="block text-neutral-600 dark:text-neutral-300">
-              Escolha seus dias de {e.mes} até {e.prazo.slice(8, 10)}/{e.prazo.slice(5, 7)}
+              {e.prazoPassou
+                ? `Ainda há vagas em ${e.mes}: escolha a sua`
+                : `Escolha seus dias de ${e.mes} até ${e.prazo.slice(8, 10)}/${e.prazo.slice(5, 7)}`}
             </span>
           </span>
           <span className="rounded-full bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white">Escolher</span>
