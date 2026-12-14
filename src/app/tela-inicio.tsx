@@ -260,6 +260,10 @@ export function TelaInicio({
           <IconeProgramacaoGrande />
           <span>Programação do culto</span>
         </Link>
+        <Link href="/semana" className={`${botaoPrincipal} ${botaoNeutro}`}>
+          <IconeMinhasEscalas />
+          <span>Escala da semana</span>
+        </Link>
         {coordenador && (
           <Link href="/compromissos" className={`${botaoPrincipal} ${BOTAO_COMPROMISSO}`}>
             <IconeCompromissos />

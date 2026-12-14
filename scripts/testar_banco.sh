@@ -61,4 +61,5 @@ $PSQL -f supabase/tests/programacao_do_culto.sql
 $PSQL -f supabase/tests/cultos_fixos_3_meses.sql
 $PSQL -f supabase/tests/horario_do_time.sql
 $PSQL -f supabase/tests/escala_aberta.sql
+$PSQL -f supabase/tests/escala_da_semana.sql
 echo "OK: migrações, seed e testes passaram"
